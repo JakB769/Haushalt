@@ -155,6 +155,55 @@ select option{color:#000}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}
 
+
+/* ===== Familienkalender ===== */
+#upnext{display:none;align-items:center;gap:14px;padding:12px 18px;border-radius:var(--r-md);text-align:left;color:var(--text);font-size:17px}
+#upnext.on{display:flex}
+#upnext .ic{font-size:26px}
+#upnext .items{display:flex;gap:10px;flex-wrap:wrap;min-width:0;flex:1}
+#upnext .it{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600}
+#upnext .it small{color:var(--muted);font-weight:500}
+#upnext .go{color:var(--muted);font-size:22px}
+.cbody{flex:1;display:grid;grid-template-columns:2fr 1fr;gap:18px;min-height:0}
+#cgridwrap{gap:10px}
+#cnav{display:flex;align-items:center;gap:10px}
+#cnav .mt{font-size:26px;font-weight:800;flex:1;text-align:center}
+#cnav .pill{padding:0 18px}
+#cwd,#cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#cwd div{text-align:center;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#cgrid{flex:1;grid-auto-rows:1fr;min-height:0}
+.cday{display:flex;flex-direction:column;gap:3px;padding:6px;min-height:64px;overflow:hidden;text-align:left;color:var(--text);
+  border-radius:var(--r-sm);background:rgba(255,255,255,.06);border:1px solid var(--hairline);transition:background .15s}
+.cday:active{background:rgba(255,255,255,.16)}
+.cday.out{opacity:.38}
+.cday .dn{font-size:16px;font-weight:700;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.cday.today .dn{background:var(--accent);color:#fff}
+.cday.sel{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);box-shadow:var(--shine)}
+.chip{font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.cmore{font-size:12px;font-weight:600;color:var(--muted)}
+#cdayt{margin:0;font-size:24px;font-weight:800}
+#cmsg{color:var(--muted);font-size:16px}
+#cdaylist li{cursor:pointer;align-items:stretch}
+#cdaylist .bar2{width:6px;border-radius:3px;flex-shrink:0}
+#cdaylist .tm{font-size:14px;color:var(--muted);font-weight:600}
+#cdaylist .ti{font-size:18px;font-weight:700}
+#cdaylist .nt{font-size:15px;color:var(--muted);margin-top:2px;font-weight:500}
+#edlg .box{max-height:92vh;overflow:auto;gap:14px}
+#edlg label{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;flex-direction:column;gap:6px}
+#edlg input,#edlg textarea{font-size:19px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none;font-family:inherit;color-scheme:dark;text-transform:none;letter-spacing:0}
+#edlg input:focus,#edlg textarea:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
+#edlg textarea{resize:vertical;min-height:60px}
+#edlg .two{display:flex;gap:12px}
+#edlg .two label{flex:1}
+#eppl{display:flex;flex-wrap:wrap;gap:8px}
+#eppl button{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;color:#fff;opacity:.45;transition:opacity .15s,transform .15s}
+#eppl button.on{opacity:1;border-color:#fff;box-shadow:var(--shine),0 0 0 2px rgba(255,255,255,.6)}
+#eallday{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}
+#eallday input{width:24px;height:24px;accent-color:var(--accent)}
+#edlg .btns{flex-wrap:wrap}
+#edlg .btns .pill{flex:0 1 auto}
+#edel{margin-right:auto}
+
 /* ===== Hochformat / Handy ===== */
 @media (orientation:portrait),(max-width:760px){
   .view{gap:14px;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -168,6 +217,16 @@ select option{color:#000}
   .rp{overflow:visible}
   #pie{width:min(70vw,300px)}
   #ocharts{grid-template-columns:1fr;flex:none;overflow:visible}
+  .cbody{grid-template-columns:1fr;flex:none}
+  #cgrid{flex:none;grid-auto-rows:minmax(54px,auto)}
+  .cday{min-height:54px;padding:4px;align-items:center}
+  .cday .dn{font-size:15px;width:26px;height:26px}
+  .chip{font-size:0;padding:0;height:6px;width:100%;border-radius:3px}
+  #cnav{gap:6px}
+  #cnav .mt{font-size:19px}
+  #cnav .pill{padding:0 14px;min-height:46px;font-size:16px}
+  .cbody .panel{padding:16px}
+  #upnext .items .it:nth-child(n+2){display:none}
   .p{padding:24px 6px;font-size:23px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -179,8 +238,9 @@ select option{color:#000}
 <div class="view on" id="home">
   <div class="bar">
     <div><h1>Haushalt</h1><div class="clock sub"></div></div>
-    <div class="side"><button class="pill" id="ovbtn">📊 Übersicht</button></div>
+    <div class="side"><button class="pill" id="calbtn">📅 Kalender</button><button class="pill" id="ovbtn">📊 Übersicht</button></div>
   </div>
+  <button class="glass" id="upnext"><span class="ic">📅</span><span class="items" id="upitems"></span><span class="go">›</span></button>
   <div id="tasks"></div>
 </div>
 
@@ -222,11 +282,43 @@ select option{color:#000}
   </div>
 </div>
 
+<!-- Familienkalender -->
+<div class="view" id="calendar">
+  <div class="bar">
+    <div class="side"><button class="pill" id="cback">‹ Zurück</button></div>
+    <div class="vtitle">Kalender</div>
+    <div class="side"><button class="pill primary" id="cadd">+ Termin</button></div>
+  </div>
+  <div class="cbody">
+    <div class="panel glass" id="cgridwrap">
+      <div id="cnav"><button class="pill" id="cprev" aria-label="Voriger Monat">‹</button><div class="mt" id="cmt"></div><button class="pill" id="ctoday">Heute</button><button class="pill" id="cnext" aria-label="Nächster Monat">›</button></div>
+      <div id="cwd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+      <div id="cgrid"></div>
+    </div>
+    <div class="panel glass rp" id="cside">
+      <h2 id="cdayt"></h2>
+      <div id="cmsg"></div>
+      <ul class="list" id="cdaylist"></ul>
+      <button class="pill wide" id="cadd2">+ Termin an diesem Tag</button>
+    </div>
+  </div>
+</div>
+
 <!-- Dialoge -->
 <div class="dlg" id="dlg"><div class="box glass"><h2>Neue Aufgabe</h2><input id="nn" maxlength="30" placeholder="z. B. Wäsche aufhängen"><div class="btns"><button class="pill" id="nc">Abbrechen</button><button class="pill primary" id="ny">Hinzufügen</button></div></div></div>
 <div class="dlg" id="adlg"><div class="box glass"><div class="hd"><h2 id="atitle">Alle Einträge</h2><button class="pill" id="ax">Schließen</button></div><ul class="list" id="alist"></ul></div></div>
 <div class="dlg" id="cfdlg"><div class="box glass"><button id="cfclose" aria-label="Schließen">&times;</button><h2 id="cftitle"></h2><p id="cfsub"></p><div class="pbtns"><button id="cfno">Nein</button><button id="cfyes">Ja, buchen</button></div></div></div>
 <div class="dlg" id="pindlg"><div class="box glass"><h2>Familien-PIN</h2><p id="pinmsg"></p><input id="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN"><button class="pill primary" id="pinok">Weiter</button></div></div>
+<div class="dlg" id="edlg"><div class="box glass">
+  <h2 id="etitle">Neuer Termin</h2>
+  <label>Was?<input id="ename" maxlength="80" placeholder="z. B. Zahnarzt, Geburtstag Oma"></label>
+  <label>Datum<input id="eday" type="date"></label>
+  <div id="eallday"><input type="checkbox" id="eall"><span>Ganztägig</span></div>
+  <div class="two" id="etimes"><label>Von<input id="estart" type="time" step="300"></label><label>Bis (optional)<input id="eend" type="time" step="300"></label></div>
+  <label>Für wen?</label><div id="eppl"></div>
+  <label>Notiz (optional)<textarea id="enote" maxlength="300"></textarea></label>
+  <div class="btns"><button class="pill warn" id="edel">🗑️ Löschen</button><button class="pill" id="ecancel">Abbrechen</button><button class="pill primary" id="esave">Speichern</button></div>
+</div></div>
 <div id="conn">⚠ Keine Verbindung</div>
 <div id="toast" class="glass"></div>
 
@@ -252,12 +344,13 @@ let entries=[],cur=null,raf=0;
 /* ===== Helfer ===== */
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q15=d=>{d=new Date(d);d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);return d};
 const mkey=d=>{d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
 const MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MA=["Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."];
 const WD=["So.","Mo.","Di.","Mi.","Do.","Fr.","Sa."];
+const WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 const mlabel=k=>{const[y,m]=k.split("-");return MN[+m-1]+" "+y};
 const fmt=iso=>{const d=new Date(iso);return d.getDate()+". "+MA[d.getMonth()]+" "+d.getFullYear()+" · "+pad(d.getHours())+":"+pad(d.getMinutes())};
 /* unbekannte Person (z. B. später entfernt) bricht die Anzeige nicht */
@@ -289,7 +382,7 @@ function renderHome(){
   a.onclick=()=>{$("nn").value="";show("dlg");$("nn").focus()};
   box.appendChild(a);
 }
-function go(v){["home","detail","overview"].forEach(id=>$(id).classList.toggle("on",id===v))}
+function go(v){["home","detail","overview","calendar"].forEach(id=>$(id).classList.toggle("on",id===v))}
 function goHome(){cancelAnimationFrame(raf);renderHome();go("home")}
 $("back").onclick=goHome;
 
@@ -431,6 +524,147 @@ $("ovbtn").onclick=()=>{fillOMonths();go("overview");renderOverview(true)};
 $("oback").onclick=goHome;
 $("omonth").onchange=()=>renderOverview(true);
 
+/* ===== Familienkalender (Tabelle calendar_events, RPCs add_event/update_event/delete_event, siehe kalender.sql) ===== */
+const CAL={events:[],month:null,sel:null,edit:null,person:"",missing:false,sig:"",up:[]};
+const FAMILY={id:"",n:"Ganze Familie",c:"#8a93a6"};
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pdate=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const hm=t=>t?t.slice(0,5):"";
+const calP=id=>id?person(id):FAMILY;
+const evTime=e=>e.start_time?hm(e.start_time)+(e.end_time?" – "+hm(e.end_time):"")+" Uhr":"Ganztägig";
+const calSort=(a,b)=>a.day<b.day?-1:a.day>b.day?1:(a.start_time||"")<(b.start_time||"")?-1:(a.start_time||"")>(b.start_time||"")?1:a.id-b.id;
+const calMissing=e=>/calendar_events|relation|schema cache|404/i.test(e.message);
+const EVSEL="calendar_events?select=id,title,day,start_time,end_time,person_id,note";
+async function calLoad(force){
+  if(!PIN||!CAL.month)return;
+  const m=CAL.month,from=new Date(m.getFullYear(),m.getMonth()-1,20),to=new Date(m.getFullYear(),m.getMonth()+1,12);
+  try{
+    const ev=await api(EVSEL+"&day=gte."+dkey(from)+"&day=lte."+dkey(to)+"&order=day.asc,start_time.asc.nullsfirst&limit=2000");
+    CAL.missing=false;online(true);
+    const sig=JSON.stringify(ev);
+    if(force===true||sig!==CAL.sig){CAL.sig=sig;CAL.events=ev;calRender()}
+  }catch(e){
+    if(calMissing(e)){CAL.missing=true;CAL.events=[];calRender()}else online(false);
+  }
+}
+/* Startseite: die nächsten Termine (heute bis +7 Tage) */
+async function upLoad(){
+  if(!PIN||CAL.missing)return;
+  const t=new Date(),to=new Date(t.getFullYear(),t.getMonth(),t.getDate()+7);
+  try{CAL.up=(await api(EVSEL+"&day=gte."+dkey(t)+"&day=lte."+dkey(to)+"&order=day.asc,start_time.asc.nullsfirst&limit=20")).sort(calSort);renderUp()}
+  catch(e){if(calMissing(e))CAL.missing=true}
+}
+function dayWord(k){const t=new Date(),d=pdate(k),diff=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);return diff===0?"Heute":diff===1?"Morgen":WD[d.getDay()]+" "+d.getDate()+"."}
+function renderUp(){
+  const d=new Date(),today=dkey(d),now=pad(d.getHours())+":"+pad(d.getMinutes());
+  /* vorbei ist nur, was heute schon zu Ende ist */
+  const list=CAL.up.filter(e=>e.day>today||!e.start_time||hm(e.end_time||e.start_time)>=now).slice(0,3);
+  $("upnext").classList.toggle("on",list.length>0);
+  $("upitems").innerHTML=list.map(e=>'<span class="it">'+dot(calP(e.person_id))+esc(e.title)+' <small>'+dayWord(e.day)+(e.start_time?" · "+hm(e.start_time):"")+'</small></span>').join("");
+}
+function calRender(){
+  const m=CAL.month,y=m.getFullYear(),mo=m.getMonth();
+  $("cmt").textContent=MN[mo]+" "+y;
+  const first=new Date(y,mo,1),lead=(first.getDay()+6)%7,start=new Date(y,mo,1-lead);
+  const today=dkey(new Date()),byDay={};
+  CAL.events.forEach(e=>{(byDay[e.day]=byDay[e.day]||[]).push(e)});
+  const g=$("cgrid");g.innerHTML="";
+  const weeks=Math.ceil((lead+new Date(y,mo+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=dkey(d);
+    const list=(byDay[k]||[]).slice().sort(calSort);
+    const b=document.createElement("button");
+    b.className="cday"+(d.getMonth()!==mo?" out":"")+(k===today?" today":"")+(k===CAL.sel?" sel":"");
+    b.innerHTML='<span class="dn">'+d.getDate()+'</span>'+list.slice(0,3).map(e=>'<span class="chip" style="background:'+calP(e.person_id).c+'">'+(e.start_time?hm(e.start_time)+" ":"")+esc(e.title)+'</span>').join("")+(list.length>3?'<span class="cmore">+'+(list.length-3)+' mehr</span>':"");
+    b.onclick=()=>{
+      if(CAL.sel===k&&d.getMonth()===mo){calOpenEdit(null,k);return}
+      CAL.sel=k;
+      if(d.getMonth()!==mo){CAL.month=new Date(d.getFullYear(),d.getMonth(),1);calLoad(true)}
+      calRender();
+    };
+    g.appendChild(b);
+  }
+  const sd=pdate(CAL.sel);
+  $("cdayt").textContent=WDL[sd.getDay()]+", "+sd.getDate()+". "+MN[sd.getMonth()];
+  const day=(byDay[CAL.sel]||[]).slice().sort(calSort);
+  $("cmsg").textContent=CAL.missing?"⚠ Der Kalender ist in der Datenbank noch nicht eingerichtet (sql/kalender.sql in Supabase ausführen).":(day.length?"":"Keine Termine an diesem Tag.");
+  const ul=$("cdaylist");ul.innerHTML="";
+  day.forEach(e=>{
+    const p=calP(e.person_id),li=document.createElement("li");
+    li.innerHTML='<span class="bar2" style="background:'+p.c+'"></span><div><div class="tm">'+evTime(e)+' · '+esc(p.n)+'</div><div class="ti">'+esc(e.title)+'</div>'+(e.note?'<div class="nt">'+esc(e.note)+'</div>':"")+'</div>';
+    li.onclick=()=>calOpenEdit(e);
+    ul.appendChild(li);
+  });
+}
+function calPeople(){
+  const box=$("eppl");box.innerHTML="";
+  [Object.assign({},FAMILY,{n:"Alle"})].concat(PEOPLE).forEach(p=>{
+    const b=document.createElement("button");b.textContent=p.n;
+    b.style.background="linear-gradient(145deg,"+tint(p.c,.85)+","+tint(p.c,.5)+")";
+    b.className=CAL.person===p.id?"on":"";
+    b.onclick=()=>{CAL.person=p.id;calPeople()};
+    box.appendChild(b);
+  });
+}
+function calAllDay(){$("etimes").style.display=$("eall").checked?"none":"flex"}
+function calOpenEdit(e,day){
+  if(CAL.missing){toast("Kalender ist noch nicht eingerichtet");return}
+  CAL.edit=e||null;
+  $("etitle").textContent=e?"Termin bearbeiten":"Neuer Termin";
+  $("ename").value=e?e.title:"";
+  $("eday").value=e?e.day:(day||CAL.sel);
+  $("eall").checked=e?!e.start_time:false;
+  $("estart").value=e&&e.start_time?hm(e.start_time):"";
+  $("eend").value=e&&e.end_time?hm(e.end_time):"";
+  $("enote").value=e&&e.note?e.note:"";
+  CAL.person=e?(e.person_id||""):"";
+  $("edel").style.display=e?"":"none";
+  calPeople();calAllDay();
+  show("edlg");setTimeout(()=>$("ename").focus(),50);
+}
+function calSave(){
+  const title=$("ename").value.trim(),day=$("eday").value,all=$("eall").checked;
+  const st=all?null:($("estart").value||null),en=all?null:($("eend").value||null);
+  if(!title){toast("Bitte einen Namen eingeben");return}
+  if(!day){toast("Bitte ein Datum wählen");return}
+  if(!all&&!st){toast("Uhrzeit fehlt oder „Ganztägig“ ankreuzen");return}
+  if(st&&en&&en<st){toast("„Bis“ liegt vor „Von“");return}
+  const args={p_title:title,p_day:day,p_start:st,p_end:st?en:null,p_person:CAL.person,p_note:$("enote").value.trim()};
+  const ed=CAL.edit;
+  hide("edlg");
+  (ed?rpc("update_event",Object.assign({p_id:ed.id},args)):rpc("add_event",args))
+    .then(()=>{toast(ed?"Termin geändert":"„"+title+"“ eingetragen");CAL.sel=day;const d=pdate(day);CAL.month=new Date(d.getFullYear(),d.getMonth(),1);upLoad();return calLoad(true)}).catch(()=>{});
+}
+$("edel").onclick=()=>{
+  const e=CAL.edit;if(!e)return;
+  hide("edlg");
+  ask("Termin löschen?",e.title+" — "+dayWord(e.day),"Ja, löschen",()=>{
+    rpc("delete_event",{p_id:e.id}).then(()=>{toast("Termin gelöscht");upLoad();return calLoad(true)}).catch(()=>{});
+  });
+};
+$("ecancel").onclick=()=>hide("edlg");
+$("esave").onclick=calSave;
+$("ename").onkeydown=e=>{if(e.key==="Enter")calSave()};
+$("eall").onchange=calAllDay;
+function calShow(){
+  const now=new Date();CAL.month=new Date(now.getFullYear(),now.getMonth(),1);CAL.sel=dkey(now);
+  go("calendar");calRender();calLoad(true);
+}
+function calShift(n){
+  CAL.month=new Date(CAL.month.getFullYear(),CAL.month.getMonth()+n,1);
+  const s=pdate(CAL.sel);
+  if(s.getMonth()!==CAL.month.getMonth()||s.getFullYear()!==CAL.month.getFullYear())CAL.sel=dkey(CAL.month);
+  calRender();calLoad(true);
+}
+$("calbtn").onclick=calShow;
+$("upnext").onclick=calShow;
+$("cback").onclick=()=>{goHome();upLoad()};
+$("cprev").onclick=()=>calShift(-1);
+$("cnext").onclick=()=>calShift(1);
+$("ctoday").onclick=calShow;
+$("cadd").onclick=()=>calOpenEdit(null);
+$("cadd2").onclick=()=>calOpenEdit(null,CAL.sel);
+
 /* ===== Supabase ===== */
 const SB="https://zkgeecizzzwzfpvcwejm.supabase.co",SBK="sb_publishable_P-ajm_Pp8bn6mkzGDcFlcA_zhFcBO67";
 let PIN="",lastSig="";
@@ -468,7 +702,7 @@ function rerender(){
     fillMonths();renderDetail(false);
     if($("adlg").classList.contains("on"))fillAll();
   }else if($("overview").classList.contains("on")){fillOMonths();renderOverview(false)}
-  else renderHome();
+  else if($("home").classList.contains("on"))renderHome();
 }
 function askPin(msg){$("pinmsg").textContent=msg||"Bitte den Familien-PIN eingeben";$("pinin").value="";show("pindlg");setTimeout(()=>$("pinin").focus(),50)}
 async function tryPin(){
@@ -476,7 +710,7 @@ async function tryPin(){
   try{
     await api("rpc/check_pin",{method:"POST",body:JSON.stringify({pin:v})});
     PIN=v;try{localStorage.setItem("haushalt_pin",v)}catch(e){}
-    hide("pindlg");refresh(true);
+    hide("pindlg");refresh(true);upLoad();
   }catch(e){$("pinmsg").textContent=/PIN/i.test(e.message)?"Falscher PIN, bitte nochmal":"Keine Verbindung, bitte nochmal";$("pinin").value=""}
 }
 $("pinok").onclick=tryPin;
@@ -484,7 +718,11 @@ $("pinin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
 function boot(){
   if(PIN)refresh(true);else askPin();
   /* alle 5 s abgleichen, aber nur wenn die App sichtbar ist */
-  setInterval(()=>{if(!document.hidden)refresh()},5000);
+  setInterval(()=>{
+    if(document.hidden)return;
+    if($("calendar").classList.contains("on"))calLoad();else refresh();
+  },5000);
+  upLoad();setInterval(()=>{if(!document.hidden)upLoad()},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 }
 buildButtons();renderHome();boot();
