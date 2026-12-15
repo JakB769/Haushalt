@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#121419">
 <title>Haushalt</title>
+<meta name="app-version" content="2026-12-16.1">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -949,6 +950,17 @@ async function tryPin(){
 }
 $("pinok").onclick=tryPin;
 $("pinin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
+/* Neue Version automatisch laden: GitHub Pages und das Handy cachen die Seite bis zu 10 Minuten.
+   Beim Zurückkehren in die App und alle 5 Minuten wird die Versionsnummer frisch abgefragt. */
+const APPVER=(document.querySelector('meta[name="app-version"]')||{}).content||"";
+async function checkUpdate(){
+  if(!APPVER||location.protocol==="file:")return;
+  try{
+    const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});
+    const m=(await r.text()).match(/name="app-version" content="([^"]+)"/);
+    if(m&&m[1]!==APPVER&&!document.querySelector(".dlg.on"))location.replace(location.pathname+"?v="+m[1]);
+  }catch(e){}
+}
 function boot(){
   if(PIN)refresh(true);else askPin();
   /* alle 5 s abgleichen, aber nur wenn die App sichtbar ist */
@@ -957,7 +969,8 @@ function boot(){
     if($("calendar").classList.contains("on"))calLoad();else refresh();
   },5000);
   upLoad();setInterval(()=>{if(!document.hidden)upLoad()},60000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();checkUpdate()}});
+  checkUpdate();setInterval(()=>{if(!document.hidden)checkUpdate()},300000);
 }
 buildButtons();renderHome();boot();
 </script>
