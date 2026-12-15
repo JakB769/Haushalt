@@ -20,7 +20,7 @@
   --drop:0 12px 32px rgba(0,0,0,.28);
   --blur:blur(26px) saturate(175%);
   --r-lg:28px;--r-md:20px;--r-sm:14px;
-  --accent:#7c9cc9;
+  --accent:#3d8bff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;color:var(--text);overflow:hidden;
@@ -30,8 +30,8 @@ html{background:#121419}
 /* farbiger, ruhiger Hintergrund, durch den das Glas schimmert */
 body::before{content:"";position:fixed;inset:0;z-index:-1;
   background:
-    radial-gradient(70% 60% at 0% 0%,rgba(110,130,170,.28) 0%,transparent 70%),
-    radial-gradient(70% 60% at 100% 100%,rgba(100,140,135,.22) 0%,transparent 70%),
+    radial-gradient(70% 60% at 0% 0%,rgba(70,110,210,.34) 0%,transparent 70%),
+    radial-gradient(70% 60% at 100% 100%,rgba(30,160,140,.26) 0%,transparent 70%),
     linear-gradient(160deg,#1a1d24,#121419)}
 button,select,input{font-family:inherit;color:inherit}
 button{cursor:pointer}
@@ -40,7 +40,7 @@ button{cursor:pointer}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 
 /* ===== Ansichten & Kopfzeile ===== */
-.view{position:absolute;inset:0;display:none;flex-direction:column;gap:18px;
+.view{position:absolute;inset:0;display:none;flex-direction:column;gap:18px;overflow-x:hidden;touch-action:pan-y;
   padding:max(22px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
 .view.on{display:flex}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -58,8 +58,8 @@ h1{margin:0;font-size:46px;font-weight:800;letter-spacing:-.5px;line-height:1}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .15s,background .15s}
 .pill:active{transform:scale(.96);background:var(--glass-strong)}
 .pill.wide{justify-content:center}
-.pill.warn{background:linear-gradient(145deg,rgba(214,112,104,.55),rgba(214,112,104,.30))}
-.pill.primary{background:linear-gradient(145deg,rgba(124,156,201,.75),rgba(124,156,201,.45));font-weight:700}
+.pill.warn{background:linear-gradient(145deg,rgba(255,90,82,.55),rgba(255,90,82,.30))}
+.pill.primary{background:linear-gradient(145deg,rgba(61,139,255,.75),rgba(61,139,255,.45));font-weight:700}
 select{-webkit-appearance:none;appearance:none;padding-right:44px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"),var(--glass);
   background-repeat:no-repeat;background-position:right 18px center,0 0}
@@ -83,8 +83,8 @@ select option{color:#000}
 .lp{align-items:center;justify-content:center}
 .rp{overflow:auto}
 #pie{width:min(100%,46vh,340px);aspect-ratio:1}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;font-size:18px;font-weight:600}
-.li{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;font-size:18px;font-weight:600;max-width:100%}
+.li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0}
 .li small{color:var(--muted);font-weight:500;font-size:15px}
 .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 #oempty:empty{display:none}
@@ -101,12 +101,12 @@ select option{color:#000}
 .list .t{margin-left:auto;color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
 .list .none{color:var(--muted);font-weight:500}
 .xdel{margin-left:6px;width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);
-  background:rgba(214,112,104,.55);color:#fff;font-size:18px;font-weight:700}
+  background:rgba(255,90,82,.55);color:#fff;font-size:18px;font-weight:700}
 .xdel:active{transform:scale(.92)}
 
 /* ===== Übersicht ===== */
 #ocharts{flex:1;display:grid;align-items:start;grid-template-columns:repeat(3,1fr);gap:18px;min-height:0;overflow:auto;padding:4px;margin:-4px}
-.card{border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.card{border-radius:var(--r-lg);padding:20px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
 .card h2{margin:0;font-size:16px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;align-self:flex-start}
 #opie{width:min(100%,250px);aspect-ratio:1}
 #obars,#ostack{width:100%;display:flex;flex-direction:column;gap:14px}
@@ -131,7 +131,7 @@ select option{color:#000}
 .dlg .btns{display:flex;gap:12px;justify-content:flex-end}
 .dlg .btns .pill{flex:1;justify-content:center}
 .dlg input{font-size:22px;padding:16px 18px;border-radius:var(--r-md);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none}
-.dlg input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
+.dlg input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
 .dlg input::placeholder{color:rgba(255,255,255,.4)}
 #adlg .box{width:min(640px,100%)}
 #alist{overflow:auto}
@@ -140,7 +140,7 @@ select option{color:#000}
 #cfdlg .pbtns button{flex:1;min-height:66px;border-radius:var(--r-md);border:1px solid rgba(255,255,255,.35);font-size:22px;font-weight:800;color:#fff;box-shadow:var(--shine)}
 #cfdlg .pbtns button:active{transform:scale(.96)}
 #cfno{background:rgba(255,255,255,.14)}
-#cfyes{background:linear-gradient(145deg,rgba(111,175,140,.9),rgba(111,175,140,.6))}
+#cfyes{background:linear-gradient(145deg,rgba(47,196,108,.9),rgba(47,196,108,.6))}
 #cfclose{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.14);font-size:24px;line-height:1}
 #pindlg{z-index:9;background:rgba(6,8,18,.25)}
 #pindlg .box{width:min(420px,100%);text-align:center}
@@ -151,7 +151,7 @@ select option{color:#000}
 /* ===== Hinweise ===== */
 #toast{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));z-index:10;transform:translate(-50%,20px);padding:14px 24px;border-radius:999px;font-size:17px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;background:var(--glass-strong)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#conn{position:fixed;left:14px;bottom:12px;z-index:7;display:none;padding:9px 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(214,112,104,.75);border:1px solid rgba(255,255,255,.4)}
+#conn{position:fixed;left:14px;bottom:12px;z-index:7;display:none;padding:9px 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(255,90,82,.75);border:1px solid rgba(255,255,255,.4)}
 
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}
@@ -192,15 +192,22 @@ select option{color:#000}
 #edlg .box{max-height:92vh;overflow:auto;gap:14px}
 #edlg label{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;flex-direction:column;gap:6px}
 #edlg input,#edlg textarea{font-size:19px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none;font-family:inherit;color-scheme:dark;text-transform:none;letter-spacing:0}
-#edlg input:focus,#edlg textarea:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
-#edlg textarea{resize:vertical;min-height:60px}
+#edlg input:focus,#edlg textarea:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
+#edlg textarea{resize:vertical;min-height:48px}
 #edlg .two{display:flex;gap:12px}
 #edlg .two label{flex:1}
 #eppl{display:flex;flex-wrap:wrap;gap:8px}
 #eppl button{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;color:#fff;opacity:.45;transition:opacity .15s,transform .15s}
 #eppl button.on{opacity:1;border-color:#fff;box-shadow:var(--shine),0 0 0 2px rgba(255,255,255,.6)}
-#eallday{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}
-#eallday input{width:24px;height:24px;accent-color:var(--accent)}
+#edlg .two label{min-width:0}
+#edlg .two input{width:100%;min-width:0}
+#eallday{flex:0 0 auto!important;align-items:flex-start}
+/* Schalter im iOS-Stil statt Kästchen */
+#eall{-webkit-appearance:none;appearance:none;width:64px!important;height:46px;flex:none;margin:0;padding:0!important;border-radius:999px;border:1px solid var(--stroke)!important;
+  background:rgba(255,255,255,.14)!important;position:relative;cursor:pointer;transition:background .2s;box-shadow:var(--shine)}
+#eall::after{content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+#eall:checked{background:var(--accent)!important}
+#eall:checked::after{transform:translateX(18px)}
 #edlg .btns{flex-wrap:wrap}
 #edlg .btns .pill{flex:0 1 auto}
 #edel{margin-right:auto}
@@ -223,8 +230,8 @@ select option{color:#000}
 #cfwhen label{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 #cfwhen .wrow{display:flex;gap:10px}
 #cfts{flex:1;min-width:0;font-size:19px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;font-family:inherit;color-scheme:dark;outline:none}
-#cfts:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
-#cfhint{font-size:15px;min-height:18px;color:#e2b553}
+#cfts:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
+#cfhint{font-size:15px;min-height:18px;color:#ffbf2e}
 
 /* ===== Einstellungen ===== */
 #sbody{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:start;min-height:0;padding:4px;margin:-4px}
@@ -234,7 +241,7 @@ select option{color:#000}
 .srow.off{opacity:.45}
 .srow input[type=text],.srow input[type=number]{flex:1;min-width:0;font-size:19px;padding:11px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;font-family:inherit;outline:none}
 .srow input[type=number]{flex:0 0 74px;text-align:center}
-.srow input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
+.srow input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
 .srow .pl{font-size:13px;color:var(--muted);width:44px;flex-shrink:0;line-height:1.1}
 .srow input[type=color]{width:52px;height:52px;flex-shrink:0;border-radius:50%;border:2px solid rgba(255,255,255,.6);padding:0;background:none;overflow:hidden;cursor:pointer}
 .srow input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -262,6 +269,21 @@ select option{color:#000}
   #ocharts{grid-template-columns:1fr;flex:none;overflow:visible}
   .cbody{grid-template-columns:1fr;flex:none}
   #owin,#sbody{grid-template-columns:1fr}
+  .legend{font-size:16px;gap:8px 14px}
+  .li small{font-size:13px;flex-basis:100%;padding-left:24px;margin-top:-4px}
+  #edlg{align-items:flex-start;padding:10px}
+  #edlg .box{padding:16px 16px 14px;gap:9px;border-radius:26px;max-height:none}
+  #edlg h2{font-size:21px}
+  #edlg label{font-size:12px;gap:4px}
+  #edlg input,#edlg textarea{font-size:16px;padding:9px 12px}
+  #eall{height:40px;width:58px!important}
+  #eall::after{width:30px;height:30px}
+  #eppl{gap:6px}
+  #eppl button{padding:7px 12px;font-size:15px}
+  #edlg .btns{gap:8px;flex-wrap:nowrap}
+  #edlg .btns .pill{min-height:46px;padding:0 14px;font-size:16px}
+  #edlg #edel{font-size:0;padding:0 14px}
+  #edlg #edel::before{content:"🗑️";font-size:18px}
   #home .bar{flex-wrap:nowrap;align-items:flex-start}
   #home .bar .side{flex-wrap:nowrap;gap:8px}
   #home .bar .pill{padding:0 16px}
@@ -378,11 +400,10 @@ select option{color:#000}
 <div class="dlg" id="edlg"><div class="box glass">
   <h2 id="etitle">Neuer Termin</h2>
   <label>Was?<input id="ename" maxlength="80" placeholder="z. B. Zahnarzt, Geburtstag Oma"></label>
-  <label>Datum<input id="eday" type="date"></label>
-  <div id="eallday"><input type="checkbox" id="eall"><span>Ganztägig</span></div>
+  <div class="two"><label>Datum<input id="eday" type="date"></label><label class="sw" id="eallday">Ganztägig<input type="checkbox" id="eall" role="switch"></label></div>
   <div class="two" id="etimes"><label>Von<input id="estart" type="time" step="300"></label><label>Bis (optional)<input id="eend" type="time" step="300"></label></div>
   <label>Für wen?</label><div id="eppl"></div>
-  <label>Notiz (optional)<textarea id="enote" maxlength="300"></textarea></label>
+  <label>Notiz (optional)<textarea id="enote" maxlength="300" rows="1"></textarea></label>
   <div class="btns"><button class="pill warn" id="edel">🗑️ Löschen</button><button class="pill" id="ecancel">Abbrechen</button><button class="pill primary" id="esave">Speichern</button></div>
 </div></div>
 <div class="dlg" id="emdlg"><div class="box glass"><h2>Symbol wählen</h2><div id="egrid"></div><div class="srow"><input id="ein" type="text" maxlength="8" placeholder="Eigenes Emoji"><button class="pill primary" id="eok">Übernehmen</button></div><div class="btns"><button class="pill" id="ex">Abbrechen</button></div></div></div>
@@ -402,10 +423,10 @@ const BASE=[
 const DEF_PT=2;
 /* Standardwerte; was in den Einstellungen geändert wird, liegt in SET (Supabase app_settings bzw. lokal) */
 const DEF_PEOPLE=[
- {id:"bernadette",n:"Bernadette",c:"#e2b553"},
- {id:"jakob",n:"Jakob",c:"#6f9fd8"},
- {id:"wolfgang",n:"Wolfgang",c:"#c48a68"},
- {id:"simon",n:"Simon",c:"#74b88e"}
+ {id:"bernadette",n:"Bernadette",c:"#ffbf2e"},
+ {id:"jakob",n:"Jakob",c:"#3d8bff"},
+ {id:"wolfgang",n:"Wolfgang",c:"#e3783b"},
+ {id:"simon",n:"Simon",c:"#2fc46c"}
 ];
 const SKEY="haushalt_settings_v1";
 let SET={people:DEF_PEOPLE,tasks:{}},SHARED=false,sCheck=true;
@@ -501,7 +522,7 @@ function buildButtons(){
   $("who").innerHTML="";
   active().forEach(p=>{
     const b=document.createElement("button");b.className="p";b.textContent=p.n;
-    b.style.background="linear-gradient(145deg,"+tint(p.c,.85)+","+tint(p.c,.5)+")";
+    b.style.background="linear-gradient(145deg,"+tint(p.c,.95)+","+tint(p.c,.68)+")";
     b.onclick=()=>add(p.id);
     $("who").appendChild(b);
   });
@@ -655,7 +676,7 @@ $("omonth").onchange=()=>renderOverview(true);
 
 /* ===== Familienkalender (Tabelle calendar_events, RPCs add_event/update_event/delete_event, siehe kalender.sql) ===== */
 const CAL={events:[],month:null,sel:null,edit:null,person:"",missing:false,sig:"",up:[]};
-const FAMILY={id:"",n:"Ganze Familie",c:"#8a93a6"};
+const FAMILY={id:"",n:"Ganze Familie",c:"#9b8cff"};
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const pdate=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const hm=t=>t?t.slice(0,5):"";
@@ -729,7 +750,7 @@ function calPeople(){
   const box=$("eppl");box.innerHTML="";
   [Object.assign({},FAMILY,{n:"Alle"})].concat(active()).forEach(p=>{
     const b=document.createElement("button");b.textContent=p.n;
-    b.style.background="linear-gradient(145deg,"+tint(p.c,.85)+","+tint(p.c,.5)+")";
+    b.style.background="linear-gradient(145deg,"+tint(p.c,.95)+","+tint(p.c,.68)+")";
     b.className=CAL.person===p.id?"on":"";
     b.onclick=()=>{CAL.person=p.id;calPeople()};
     box.appendChild(b);
@@ -849,7 +870,7 @@ function setTask(t,k,v){
   if(Object.keys(o).length)draft.tasks[t.id]=o;else delete draft.tasks[t.id];
 }
 $("spadd").onclick=()=>{
-  const cols=["#d77a72","#a08ad0","#e0a070","#6fb7b4","#d58ab4","#9cbf6a"];
+  const cols=["#ff5a52","#9b6bff","#ff9f1c","#1cc8c8","#ff5fa2","#8bd12f"];
   draft.people.push({id:"p"+Date.now().toString(36),n:"",c:cols[draft.people.length%cols.length]});
   renderSettings();
   const ins=$("splist").querySelectorAll("input[type=text]");ins[ins.length-1].focus();
