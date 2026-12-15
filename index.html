@@ -197,10 +197,16 @@ select option{color:#000}
 #edlg .two{display:flex;gap:12px}
 #edlg .two label{flex:1}
 #eppl{display:flex;flex-wrap:wrap;gap:8px}
-#eppl button{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;color:#fff;opacity:.45;transition:opacity .15s,transform .15s}
-#eppl button.on{opacity:1;border-color:#fff;box-shadow:var(--shine),0 0 0 2px rgba(255,255,255,.6)}
+#eppl button{border:2px solid var(--pc);border-radius:999px;padding:10px 16px;font-size:17px;font-weight:700;color:#fff;background:var(--pt)!important;transition:transform .15s}
+#eppl button:active{transform:scale(.95)}
+#eppl button.on{background:var(--pf)!important;border-color:#fff;box-shadow:var(--shine);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+#eppl button.on::before{content:"✓ "}
 #edlg .two label{min-width:0}
 #edlg .two input{width:100%;min-width:0}
+#eday,#estart,#eend{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;text-align:left}
+#eday::-webkit-date-and-time-value,#estart::-webkit-date-and-time-value,#eend::-webkit-date-and-time-value{text-align:left}
+#edlg .two{min-width:0}
+#edlg .two>label{flex:1 1 0;min-width:0}
 #eallday{flex:0 0 auto!important;align-items:flex-start}
 /* Schalter im iOS-Stil statt Kästchen */
 #eall{-webkit-appearance:none;appearance:none;width:64px!important;height:46px;flex:none;margin:0;padding:0!important;border-radius:999px;border:1px solid var(--stroke)!important;
@@ -284,10 +290,11 @@ select option{color:#000}
   #edlg .btns .pill{min-height:46px;padding:0 14px;font-size:16px}
   #edlg #edel{font-size:0;padding:0 14px}
   #edlg #edel::before{content:"🗑️";font-size:18px}
-  #home .bar{flex-wrap:nowrap;align-items:flex-start}
-  #home .bar .side{flex-wrap:nowrap;gap:8px}
-  #home .bar .pill{padding:0 16px}
-  #home .lbl{display:none}
+  /* Startseite Handy: Knöpfe als eigene Zeile unter dem Titel, groß genug zum Tippen */
+  #home .bar{flex-direction:column;align-items:stretch;gap:14px}
+  #home .bar .side{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+  #home .bar .pill{justify-content:center;min-height:54px;padding:0 18px;font-size:17px}
+  #setbtn{width:54px;padding:0!important;font-size:22px!important}
   .task{padding:14px 16px;align-items:center}
   .task .dran{font-size:14px}
   #sbody{flex:none;overflow:visible}
@@ -750,7 +757,8 @@ function calPeople(){
   const box=$("eppl");box.innerHTML="";
   [Object.assign({},FAMILY,{n:"Alle"})].concat(active()).forEach(p=>{
     const b=document.createElement("button");b.textContent=p.n;
-    b.style.background="linear-gradient(145deg,"+tint(p.c,.95)+","+tint(p.c,.68)+")";
+    b.style.setProperty("--pc",p.c);b.style.setProperty("--pt",tint(p.c,.22));
+    b.style.setProperty("--pf","linear-gradient(145deg,"+tint(p.c,.95)+","+tint(p.c,.68)+")");
     b.className=CAL.person===p.id?"on":"";
     b.onclick=()=>{CAL.person=p.id;calPeople()};
     box.appendChild(b);
