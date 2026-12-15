@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0c1020">
+<meta name="theme-color" content="#121419">
 <title>Haushalt</title>
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
@@ -20,22 +20,19 @@
   --drop:0 12px 32px rgba(0,0,0,.28);
   --blur:blur(26px) saturate(175%);
   --r-lg:28px;--r-md:20px;--r-sm:14px;
-  --blue:#4c9bff;--red:#ff5a5f;--green:#34c76a;
+  --accent:#7c9cc9;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;color:var(--text);overflow:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   -webkit-font-smoothing:antialiased}
-html{background:#0c1020}
+html{background:#121419}
 /* farbiger, ruhiger Hintergrund, durch den das Glas schimmert */
-body::before{content:"";position:fixed;inset:-10%;z-index:-1;
+body::before{content:"";position:fixed;inset:0;z-index:-1;
   background:
-    radial-gradient(50% 55% at 10% 15%,rgba(61,107,255,.85) 0%,transparent 72%),
-    radial-gradient(48% 52% at 90% 10%,rgba(177,70,255,.75) 0%,transparent 72%),
-    radial-gradient(55% 60% at 85% 90%,rgba(0,179,164,.75) 0%,transparent 72%),
-    radial-gradient(50% 55% at 12% 95%,rgba(255,122,69,.7) 0%,transparent 72%),
-    #0c1020;
-  filter:saturate(115%)}
+    radial-gradient(70% 60% at 0% 0%,rgba(110,130,170,.28) 0%,transparent 70%),
+    radial-gradient(70% 60% at 100% 100%,rgba(100,140,135,.22) 0%,transparent 70%),
+    linear-gradient(160deg,#1a1d24,#121419)}
 button,select,input{font-family:inherit;color:inherit}
 button{cursor:pointer}
 
@@ -61,8 +58,8 @@ h1{margin:0;font-size:46px;font-weight:800;letter-spacing:-.5px;line-height:1}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .15s,background .15s}
 .pill:active{transform:scale(.96);background:var(--glass-strong)}
 .pill.wide{justify-content:center}
-.pill.warn{background:linear-gradient(145deg,rgba(255,90,95,.55),rgba(255,90,95,.30))}
-.pill.primary{background:linear-gradient(145deg,rgba(76,155,255,.75),rgba(76,155,255,.45));font-weight:700}
+.pill.warn{background:linear-gradient(145deg,rgba(214,112,104,.55),rgba(214,112,104,.30))}
+.pill.primary{background:linear-gradient(145deg,rgba(124,156,201,.75),rgba(124,156,201,.45));font-weight:700}
 select{-webkit-appearance:none;appearance:none;padding-right:44px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"),var(--glass);
   background-repeat:no-repeat;background-position:right 18px center,0 0}
@@ -89,21 +86,21 @@ select option{color:#000}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;font-size:18px;font-weight:600}
 .li{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .li small{color:var(--muted);font-weight:500;font-size:15px}
-.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 10px currentColor}
+.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 #empty,#oempty{color:var(--muted);font-size:16px;min-height:20px;text-align:center}
 .hint{color:var(--muted);font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin:0}
 #who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .p{border:1px solid rgba(255,255,255,.35);border-radius:var(--r-md);padding:24px 8px;font-size:26px;font-weight:800;color:#fff;
   text-shadow:0 1px 4px rgba(0,0,0,.35);box-shadow:var(--shine),0 10px 24px rgba(0,0,0,.22);
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .15s,filter .15s}
-.p:active{transform:scale(.95);filter:brightness(1.15)}
+.p:active{transform:scale(.95);filter:brightness(1.1)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .list li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);border-radius:var(--r-sm);padding:12px 14px;font-size:18px;font-weight:600;min-height:50px}
 .list .t{margin-left:auto;color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
 .list .none{color:var(--muted);font-weight:500}
 .xdel{margin-left:6px;width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);
-  background:rgba(255,90,95,.55);color:#fff;font-size:18px;font-weight:700}
+  background:rgba(214,112,104,.55);color:#fff;font-size:18px;font-weight:700}
 .xdel:active{transform:scale(.92)}
 
 /* ===== Übersicht ===== */
@@ -133,7 +130,7 @@ select option{color:#000}
 .dlg .btns{display:flex;gap:12px;justify-content:flex-end}
 .dlg .btns .pill{flex:1;justify-content:center}
 .dlg input{font-size:22px;padding:16px 18px;border-radius:var(--r-md);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none}
-.dlg input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(76,155,255,.35)}
+.dlg input:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(124,156,201,.35)}
 .dlg input::placeholder{color:rgba(255,255,255,.4)}
 #adlg .box{width:min(640px,100%)}
 #alist{overflow:auto}
@@ -142,7 +139,7 @@ select option{color:#000}
 #cfdlg .pbtns button{flex:1;min-height:66px;border-radius:var(--r-md);border:1px solid rgba(255,255,255,.35);font-size:22px;font-weight:800;color:#fff;box-shadow:var(--shine)}
 #cfdlg .pbtns button:active{transform:scale(.96)}
 #cfno{background:rgba(255,255,255,.14)}
-#cfyes{background:linear-gradient(145deg,rgba(52,199,106,.9),rgba(52,199,106,.6))}
+#cfyes{background:linear-gradient(145deg,rgba(111,175,140,.9),rgba(111,175,140,.6))}
 #cfclose{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.14);font-size:24px;line-height:1}
 #pindlg{z-index:9;background:rgba(6,8,18,.25)}
 #pindlg .box{width:min(420px,100%);text-align:center}
@@ -153,7 +150,7 @@ select option{color:#000}
 /* ===== Hinweise ===== */
 #toast{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));z-index:10;transform:translate(-50%,20px);padding:14px 24px;border-radius:999px;font-size:17px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;background:var(--glass-strong)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#conn{position:fixed;left:14px;bottom:12px;z-index:7;display:none;padding:9px 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(255,90,95,.7);border:1px solid rgba(255,255,255,.4)}
+#conn{position:fixed;left:14px;bottom:12px;z-index:7;display:none;padding:9px 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(214,112,104,.75);border:1px solid rgba(255,255,255,.4)}
 
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}
@@ -243,10 +240,10 @@ const BASE=[
  {id:"valentin",n:"Auf Valentin schauen",e:"👶"}
 ];
 const PEOPLE=[
- {id:"bernadette",n:"Bernadette",c:"#f2c230",d:true},
- {id:"jakob",n:"Jakob",c:"#3b8df0"},
- {id:"wolfgang",n:"Wolfgang",c:"#b07a45"},
- {id:"simon",n:"Simon",c:"#35c463",d:true}
+ {id:"bernadette",n:"Bernadette",c:"#e2b553",d:true},
+ {id:"jakob",n:"Jakob",c:"#6f9fd8"},
+ {id:"wolfgang",n:"Wolfgang",c:"#c48a68"},
+ {id:"simon",n:"Simon",c:"#74b88e",d:true}
 ];
 let custom=[];
 const tasks=()=>BASE.concat(custom);
