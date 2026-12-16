@@ -1,7 +1,7 @@
 // Erinnerungen der Haushalt-App als Push-Nachricht.
 // Läuft alle 15 Minuten (pg_cron, siehe sql/erinnerungen_cron.sql) und schickt:
 //  - Termine: 60 Minuten vorher, ganztägige morgens um 7 Uhr
-//  - Frieda: ab 12 Uhr, wenn noch niemand Gassi war
+//  - Frida: ab 12 Uhr, wenn noch niemand Gassi war
 //  - Essen: Sonntag ab 17 Uhr, wenn für die nächste Woche weniger als 4 Tage geplant sind
 // Die Push-Schlüssel erzeugt die Funktion beim ersten Lauf selbst und legt sie in push_config ab
 // (nicht öffentlich lesbar; die App holt nur den öffentlichen Teil über get_push_key).
@@ -68,12 +68,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Frieda
+  // Frida
   const start = new Date(); start.setUTCHours(0, 0, 0, 0); start.setUTCDate(start.getUTCDate() - 1);
   if (now.min >= 12 * 60) {
     const { data: g } = await sb.from("entries").select("ts").eq("task_id", "gassi").gte("ts", start.toISOString());
     if (!(g ?? []).some((x: { ts: string }) => local(new Date(x.ts)).day === today))
-      out.push({ key: `gassi:${today}`, kind: "frieda", title: "🐕 Frieda wartet", body: "Heute war noch niemand mit ihr Gassi." });
+      out.push({ key: `gassi:${today}`, kind: "frieda", title: "🐕 Frida wartet", body: "Heute war noch niemand mit ihr Gassi." });
   }
 
   // Essensplan für nächste Woche
