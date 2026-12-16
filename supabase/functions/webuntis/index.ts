@@ -137,11 +137,12 @@ async function mobileRows(person: string, u: string, from: string, to: string): 
       const b = addDays(a, 27) < lend ? addDays(a, 27) : lend;
       const tt = await rpc("getTimetable", { options: { element: { id: user.personId, type: me.type }, startDate: udate(a), endDate: udate(b), showLsText: true, showSubstText: true, showInfo: true, subjectFields: ["name", "longname"], roomFields: ["name"], teacherFields: ["name"] } });
       for (const l of tt ?? []) {
-        const su = names(l.su), ro = (l.ro ?? []).map((x: { name: string }) => x.name).join(", ");
+        const sh = (l.su ?? []).map((x: { name?: string }) => x.name).filter(Boolean).join("/"), su = names(l.su), ro = (l.ro ?? []).map((x: { name: string }) => x.name).join(", ");
         const txt = [l.lstext, l.substText, l.info].filter(Boolean).join(" · ");
         const kind = l.code === "cancelled" ? "cancel" : EXAM.test(txt) || l.activityType === "Prüfung" ? "exam" : "lesson";
         out.push({ person_id: person, title: (su || l.lstext || "Unterricht").slice(0, 80), day: kdate(l.date), start_time: utime(l.startTime), end_time: utime(l.endTime), kind,
-          info: [ro && "📍 " + ro, l.code === "irregular" ? "Vertretung/Änderung" : "", txt].filter(Boolean).join("\n").slice(0, 300) || null });
+          // 🏷 = Kurzname des Fachs (wie in der Untis-App), die App zeigt ihn am Handy
+          info: [sh && "🏷 " + sh, ro && "📍 " + ro, l.code === "irregular" ? "Vertretung/Änderung" : "", txt].filter(Boolean).join("\n").slice(0, 300) || null });
       }
     }
     // Prüfungen (Schularbeiten, Tests …), so weit WebUntis sie kennt
@@ -149,10 +150,10 @@ async function mobileRows(person: string, u: string, from: string, to: string): 
       const ex = await get(`/api/exams?startDate=${udate(from)}&endDate=${udate(to)}&klasseId=-1&withGrades=false`);
       for (const e of ex?.data?.exams ?? []) {
         const str = (x: unknown) => typeof x === "string" ? x : (x as { name?: string; displayName?: string })?.displayName || (x as { name?: string })?.name || "";
-        const t = [e.examType, str(e.subject), e.name].map(str).filter(Boolean);
+        const t = [e.examType, str(e.subject), e.name].map(str).filter(Boolean), esh = str(e.subject);
         const rooms = (e.rooms ?? []).map(str).filter(Boolean).join(", ");
         exams.push({ person_id: person, title: ([...new Set(t)].join(" · ") || "Prüfung").slice(0, 80), day: kdate(e.examDate), start_time: utime(e.startTime), end_time: utime(e.endTime), kind: "exam",
-          info: [rooms && "📍 " + rooms, e.text].filter(Boolean).join("\n").slice(0, 300) || null });
+          info: [esh && "🏷 " + esh, rooms && "📍 " + rooms, e.text].filter(Boolean).join("\n").slice(0, 300) || null });
       }
     } catch { /* manche Schulen geben die Prüfungsliste nicht frei */ }
     // Ferien und schulfreie Tage

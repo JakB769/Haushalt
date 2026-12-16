@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.26">
+<meta name="app-version" content="2026-12-16.28">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -211,11 +211,28 @@ select option{color:#000}
 #home .bar{position:relative}
 #setbtn{position:absolute;top:0;right:0;width:56px;min-width:56px;height:56px;min-height:56px;padding:0;justify-content:center;font-size:26px}
 #untis{gap:16px}
-#uwho button{min-height:44px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:700;color:var(--muted)}
-#uwho button.on{background:var(--pc);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-#upanel{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-lg)}
-#unav{display:flex;align-items:center;gap:10px}
-#unav .mt{flex:1;text-align:center;font-size:22px;font-weight:800}
+/* Auswahl-Ebene: links Jakob, rechts Simon, groß */
+#upick{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
+.upk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:var(--r-lg);border:1px solid var(--stroke);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,transparent),color-mix(in srgb,var(--pc) 18%,rgba(20,24,30,.6)));box-shadow:var(--shine),var(--drop);
+  color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);padding:20px 10px;min-height:0;transition:transform .15s}
+.upk:active{transform:scale(.97)}
+.upk .av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:800;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55)}
+.upk b{font-size:34px;font-weight:800}
+.upk small{font-size:15px;font-weight:600;opacity:.85;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.upk.off{filter:saturate(.35);opacity:.75}
+/* Stundenplan fährt von unten als Vollbild hoch */
+#usheet{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;gap:10px;
+  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,#232932,#171a20 60%);box-shadow:0 -10px 40px rgba(0,0,0,.5);
+  transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#usheet.open{transform:none;visibility:visible}
+#usheet.drag{transition:none}
+#ugrab{display:flex;justify-content:center;padding:2px 0 4px;touch-action:none}
+#ugrab span{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.35)}
+#unav{display:flex;align-items:center;gap:10px;touch-action:none}
+#unav .mt{flex:1;text-align:center;font-size:22px;font-weight:800;min-width:0}
+#unav .mt small{display:block;font-size:13px;font-weight:700;color:var(--pc,#fff)}
 #ugrid{flex:1;min-height:0;display:grid;column-gap:4px;row-gap:3px;overflow:auto;align-content:start}
 #ugrid .uh{position:sticky;top:0;z-index:2;background:rgba(30,34,40,.92);text-align:center;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:4px 0 6px;border-radius:8px}
 #ugrid .uh b{display:block;font-size:20px;color:var(--text);letter-spacing:0}
@@ -224,7 +241,7 @@ select option{color:#000}
 #ugrid .up b{font-size:18px;color:var(--text)}
 #ugrid .ul{border-top:1px solid rgba(255,255,255,.06);pointer-events:none}
 .ub{position:relative;border-radius:8px;padding:6px 7px;background:color-mix(in srgb,var(--sc) 42%,#1d2128);border-left:4px solid var(--sc);cursor:pointer;min-width:0;overflow:hidden;display:flex;align-items:flex-start}
-.ub .un3{font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;min-width:0}
+.ub .un3{font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none;-webkit-hyphens:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ub.cancel{background:rgba(214,48,49,.55);border-left-color:#ff4d4f}
 .ub.cancel .un3{text-decoration:line-through;opacity:.9}
 .ub.cancel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to bottom right,transparent calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px));pointer-events:none}
@@ -245,7 +262,18 @@ select option{color:#000}
 .uday .none{color:var(--muted);text-align:center;font-size:14px;padding:8px 0}
 #umsg{margin:0;color:var(--muted);font-size:15px;text-align:center}
 #umsg:empty{display:none}
-@media (max-width:760px){#unav .mt{font-size:18px}#upanel{padding:10px}.ub{padding:4px 4px;border-left-width:3px}.ub .un3{font-size:12px}#ugrid .up b{font-size:15px}#ugrid .uh b{font-size:17px}#untis .bar .side:last-child{width:100%;justify-content:stretch}#uwho{width:100%}#uwho button{flex:1}}
+@media (max-width:760px){
+  #upick{gap:10px}.upk .av{width:72px;height:72px;font-size:34px}.upk b{font-size:26px}.upk small{font-size:13px}
+  #usheet{overflow-y:auto;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  #unav{gap:6px}#unav .mt{font-size:16px;white-space:nowrap}#unav .pill{min-height:44px;padding:0 12px}
+  #ugrid{flex:none;overflow:visible;column-gap:3px}
+  .ub{padding:4px 3px 4px 4px;border-left-width:3px;border-radius:6px}.ub .un3{font-size:12px;letter-spacing:-.2px}
+  #ugrid .up{font-size:10px}#ugrid .up b{font-size:14px}#ugrid .uh b{font-size:17px}
+}
+/* Entfall neben einer anderen Stunde: schmaler roter Streifen wie in Untis */
+.ub.strip{justify-self:end;width:16px;padding:0;border-left:none;border-radius:6px;z-index:1}
+.ub.strip .un3{display:none}
+.ub.strip::after{display:none}
 /* WebUntis-Einträge */
 .chip.un.agg{opacity:.62}
 .chip.un.cancel{text-decoration:line-through;opacity:.75}
@@ -670,10 +698,12 @@ textarea.field{resize:vertical}
   <div class="bar">
     <div class="side"><button class="pill" id="uback">‹ Zurück</button></div>
     <div class="vtitle">Stundenplan</div>
-    <div class="side"><div class="seg" id="uwho"></div></div>
+    <div class="side"></div>
   </div>
-  <div class="panel glass" id="upanel">
-    <div id="unav"><button class="pill" id="uprev" aria-label="Vorige Woche">‹</button><div class="mt" id="umt"></div><button class="pill" id="utoday">Heute</button><button class="pill" id="unext" aria-label="Nächste Woche">›</button></div>
+  <div id="upick"></div>
+  <div id="usheet" aria-hidden="true">
+    <div id="ugrab"><span></span></div>
+    <div id="unav"><button class="pill" id="uclose" aria-label="Schließen">✕</button><button class="pill" id="uprev" aria-label="Vorige Woche">‹</button><div class="mt" id="umt"></div><button class="pill" id="utoday">Heute</button><button class="pill" id="unext" aria-label="Nächste Woche">›</button></div>
     <div id="ugrid"></div>
     <p id="umsg"></p>
   </div>
@@ -1285,7 +1315,7 @@ function untShow(e){
   const p=calP(e.person_id);
   $("uitit").textContent=e.title;
   $("uiwhen").textContent=dayWord(e.day)+" · "+evTime(e)+" · "+p.n;
-  $("uinote").textContent=e.note||"";
+  $("uinote").textContent=(e.note||"").split("\n").filter(l=>!l.startsWith("🏷 ")).join("\n");
   $("uikind").textContent={exam:"Prüfung",cancel:"Entfällt",event:"Schultermin",lesson:"Unterricht"}[e.untis]+" · aus WebUntis, wird stündlich aktualisiert";
   show("uidlg");
 }
@@ -1293,8 +1323,8 @@ function untShow(e){
 const UV={who:null,wk:null,rows:[],sig:""};
 function untPeople(){
   const ids=Object.keys(UNT.st||{});
-  const ps=active().filter(p=>ids.includes(p.id));
-  return ps.length?ps:active().filter(p=>p.id==="jakob"||p.id==="simon");
+  /* Jakob und Simon immer zur Auswahl, dazu jede weitere Person mit WebUntis-Zugang */
+  return active().filter(p=>ids.includes(p.id)||p.id==="jakob"||p.id==="simon");
 }
 async function untNextLoad(){
   if(!PIN||UNT.missing){UNT.nextAt="";return}
@@ -1309,11 +1339,28 @@ function untTile(){
 }
 async function untOpen(){
   if(!Object.keys(UNT.st).length)await untStatus();
-  const ps=untPeople();
-  if(!UV.who||!ps.some(p=>p.id===UV.who)){let me="";try{me=DEV.me||""}catch(e){}UV.who=(ps.find(p=>p.id===me)||ps[0]||{}).id||null}
-  const d=new Date();if(d.getDay()===6||d.getDay()===0)d.setDate(d.getDate()+(d.getDay()===6?2:1));
-  UV.wk=weekStart(dkey(d));UV.sig="";UV.scrolled=false;go("untis");untRender();untLoad();
+  $("usheet").classList.remove("open");$("usheet").setAttribute("aria-hidden","true");
+  go("untis");untPickRender();
+  try{const r=await api("untis_events?select=person_id,title,day&kind=eq.exam&day=gte."+dkey(new Date())+"&order=day.asc&limit=30");UV.nx={};r.forEach(x=>{if(!UV.nx[x.person_id])UV.nx[x.person_id]=x});untPickRender()}catch(e){}
 }
+/* Auswahl-Ebene: eine große Fläche pro Person, nebeneinander */
+function untPickRender(){
+  const el=$("upick");el.innerHTML="";
+  untPeople().forEach(p=>{
+    const b=document.createElement("button"),st=UNT.st[p.id],x=(UV.nx||{})[p.id];
+    b.className="upk"+(st?"":" off");b.style.setProperty("--pc",p.c);
+    b.innerHTML='<span class="av">'+esc((p.n||"?")[0])+'</span><b>'+esc(p.n)+'</b><small>'+(!st?"Noch nicht verbunden":x?"📝 "+esc(x.title.replace(/^📝 /,""))+"<br>"+dayWord(x.day):"Stundenplan")+'</small>';
+    b.onclick=()=>untPick(p.id);el.appendChild(b);
+  });
+}
+function untPick(id){
+  if(UV.who!==id){UV.who=id;UV.sig="";UV.rows=[]}
+  const d=new Date();if(d.getDay()===6||d.getDay()===0)d.setDate(d.getDate()+(d.getDay()===6?2:1));
+  const wk=weekStart(dkey(d));if(!UV.wk||+UV.wk!==+wk){UV.wk=wk;UV.sig="";UV.rows=[]}
+  const sh=$("usheet");sh.style.transform="";sh.scrollTop=0;sh.classList.add("open");sh.setAttribute("aria-hidden","false");
+  untRender();untLoad();
+}
+function untClose(){const sh=$("usheet");sh.style.transform="";sh.classList.remove("drag","open");sh.setAttribute("aria-hidden","true")}
 async function untLoad(){
   if(!UV.who)return;
   const from=dkey(UV.wk),to=dkey(new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+6)),who=UV.who;
@@ -1325,12 +1372,11 @@ async function untLoad(){
   untRender();
 }
 function untRender(){
-  const ps=untPeople(),seg=$("uwho");seg.innerHTML="";
-  ps.forEach(p=>{const b=document.createElement("button");b.textContent=p.n;b.style.setProperty("--pc",p.c);b.className=p.id===UV.who?"on":"";
-    b.onclick=()=>{if(UV.who===p.id)return;UV.who=p.id;UV.sig="";UV.rows=[];untRender();untLoad()};seg.appendChild(b)});
-  const s=UV.wk,e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+4);
-  $("umt").textContent=s.getMonth()===e.getMonth()?s.getDate()+".–"+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+".":s.getDate()+". "+MN[s.getMonth()].slice(0,3)+". – "+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+".";
-  const p=ps.find(x=>x.id===UV.who),today=dkey(new Date());
+  if(!UV.wk)return;
+  const ps=untPeople(),s=UV.wk,e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+4);
+  const p=ps.find(x=>x.id===UV.who)||calP(UV.who),today=dkey(new Date());
+  $("umt").style.setProperty("--pc",p?p.c:"#fff");
+  $("umt").innerHTML='<small>'+esc(p?p.n:"")+'</small>'+(s.getMonth()===e.getMonth()?s.getDate()+".–"+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+".":s.getDate()+". "+MN[s.getMonth()].slice(0,3)+". – "+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+".");
   const weekend=UV.rows.some(r=>{const d=pdate(r.day).getDay();return d===0||d===6});
   const nd=weekend?7:5,g=$("ugrid");g.innerHTML="";
   const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
@@ -1352,9 +1398,10 @@ function untRender(){
     const bl=[];
     ls.forEach(x=>{const m=bl.find(y=>y.t===x.t&&y.kind===x.kind&&x.kind!=="exam"&&mins(x.a)-mins(y.b)>=0&&mins(x.a)-mins(y.b)<=15);if(m){m.b=x.b>m.b?x.b:m.b;m.n++}else bl.push(Object.assign({n:1},x))});
     bl.forEach(x=>{x.p0=pFirst(x.a);x.p1=Math.max(x.p0,pLast(x.b))});
-    const lanes=[];bl.sort((x,y)=>x.p0-y.p0||y.p1-x.p1).forEach(x=>{let l=lanes.findIndex(e=>e<x.p0);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=x.p1;x.lane=l});
+    bl.forEach(x=>{x.strip=x.kind==="cancel"&&bl.some(y=>y!==x&&y.kind!=="cancel"&&y.p0<=x.p1&&y.p1>=x.p0)});
+    const lanes=[];bl.filter(x=>!x.strip).sort((x,y)=>x.p0-y.p0||y.p1-x.p1).forEach(x=>{let l=lanes.findIndex(e=>e<x.p0);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=x.p1;x.lane=l});
     const L=Math.max(1,lanes.length);
-    bl.forEach(x=>{x.full=!bl.some(y=>y!==x&&y.p0<=x.p1&&y.p1>=x.p0)});
+    bl.forEach(x=>{x.full=x.strip||!bl.some(y=>y!==x&&!y.strip&&y.p0<=x.p1&&y.p1>=x.p0)});
     days.push({d,k,bl,L,ev:all.filter(r=>r.kind==="event"||(!r.start_time&&r.kind!=="lesson"))});
   }
   const cols=["54px"];days.forEach(x=>{for(let l=0;l<x.L;l++)cols.push("minmax(0,"+(1/x.L).toFixed(3)+"fr)")});
@@ -1370,8 +1417,8 @@ function untRender(){
     add("uh"+(x.k===today?" today":""),WD[x.d.getDay()].replace(".","")+"<b>"+x.d.getDate()+"</b>",c0,1,x.L);
     if(x.ev.length){const e=add("ue",esc(x.ev.map(v=>v.title).join(" · ")),c0,2,x.L);e.onclick=()=>untShow(untMap(x.ev[0]))}
     x.bl.forEach(b=>{
-      const w=cw/nd/(b.full?1:x.L),name=b.kind==="exam"?"📝 "+b.t:(w<90?untShort(b.t):b.t);
-      const e=add("ub "+b.kind,'<span class="un3">'+esc(name)+'</span>',c0+(b.full?0:b.lane),r0+b.p0,b.full?x.L:1,b.p1-b.p0+1);
+      const w=cw/nd/(b.full?1:x.L),sh=untShortOf(b.r),name=b.kind==="exam"?"📝 "+(w<90?sh:b.t):(w<110||narrow?sh:b.t);
+      const e=add("ub "+b.kind+(b.strip?" strip":""),'<span class="un3">'+esc(name)+'</span>',c0+(b.full?0:b.lane),r0+b.p0,b.full?x.L:1,b.p1-b.p0+1);
       e.style.setProperty("--sc",untColor(b.t));e.title=b.t+" · "+b.a+"–"+b.b;
       e.onclick=()=>untShow(Object.assign(untMap(b.r),{end_time:b.b+":00"}));
     });
@@ -1384,17 +1431,25 @@ function untRender(){
 /* Fach-Farbe aus dem Namen (immer gleich) und Kurzform für schmale Spalten */
 const UCOL=["#3d8bff","#2fc46c","#e3783b","#9b6bff","#1cc8c8","#ff5fa2","#c9a227","#5b8def","#8bd12f","#ff7a59","#6c7bd8","#2bb5a0"];
 function untColor(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return UCOL[h%UCOL.length]}
+function untShortOf(r){const m=(r.info||"").match(/(?:^|\n)🏷 ([^\n]+)/);return m?m[1]:untShort(r.title)}
 function untShort(t){
-  t=String(t||"");const w=t.split(/[\s,\/-]+/).filter(Boolean);
-  if(w.length===1)return t;
+  t=String(t||"").replace(/^(Test|Schularbeit|Prüfung) · /,"");const w=t.split(/[\s,\/-]+/).filter(Boolean);
+  if(w.length===1)return t.length<=7?t:t.slice(0,3).toUpperCase();
   const s=w.filter(x=>/^[A-ZÄÖÜ]/.test(x)).map(x=>x[0]).join("");
-  return s.length>=2?s:w[0];
+  return s.length>=2?s:(w[0].length<=7?w[0]:w[0].slice(0,3).toUpperCase());
 }
 $("untbtn").onclick=untOpen;
 $("uback").onclick=goHome;
 $("uprev").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()-7);UV.sig="";UV.rows=[];untRender();untLoad()};
 $("unext").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7);UV.sig="";UV.rows=[];untRender();untLoad()};
-$("utoday").onclick=untOpen;
+$("utoday").onclick=()=>untPick(UV.who);
+$("uclose").onclick=untClose;
+/* nach unten ziehen schließt den Stundenplan */
+(()=>{const sh=$("usheet");let y0=null,dy=0;
+  const st=e=>{if(sh.scrollTop>0||e.target.closest("button"))return;y0=e.touches[0].clientY;dy=0;sh.classList.add("drag")};
+  const mv=e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform="translateY("+dy+"px)"};
+  const en=()=>{if(y0===null)return;y0=null;sh.classList.remove("drag");if(dy>90)untClose();else sh.style.transform=""};
+  ["ugrab","unav"].forEach(id=>{const el=$(id);el.addEventListener("touchstart",st,{passive:true});el.addEventListener("touchmove",mv,{passive:true});el.addEventListener("touchend",en);el.addEventListener("touchcancel",en)})})();
 async function calLoad(force){
   if(!PIN||!CAL.month)return;
   const m=CAL.month,from=new Date(m.getFullYear(),m.getMonth()-1,20),to=new Date(m.getFullYear(),m.getMonth()+1,12);
