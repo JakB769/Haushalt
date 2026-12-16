@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.3">
+<meta name="app-version" content="2026-12-16.4">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -70,8 +70,8 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;
 select option{color:#000}
 
 /* ===== Startseite ===== */
-#tasks{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:minmax(118px,1fr);gap:16px;min-height:0;overflow:auto;padding:4px;margin:-4px}
-.task{display:flex;align-items:center;gap:20px;padding:0 24px;border-radius:var(--r-lg);text-align:left;color:var(--text);transition:transform .15s}
+#tasks{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:minmax(118px,auto);gap:16px;min-height:0;overflow:auto;padding:4px;margin:-4px}
+.task{display:flex;align-items:center;gap:20px;padding:14px 24px;border-radius:var(--r-lg);text-align:left;color:var(--text);transition:transform .15s}
 .task:active{transform:scale(.97)}
 .task .e{flex-shrink:0;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:40px;
   background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -6px 14px rgba(0,0,0,.12)}
@@ -386,6 +386,15 @@ textarea.field{resize:vertical}
 #wall.night #wtoday{align-items:center}
 #wall.night.on{align-content:center}
 
+/* kleinere Tablets (z. B. iPad quer): Karten kompakter, damit auch viele Aufgaben passen */
+@media (max-width:1180px) and (min-width:761px){
+  #tasks{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .task{gap:16px;padding:12px 18px}
+  .task .e{width:58px;height:58px;font-size:32px}
+  .task .n{font-size:21px}
+  .task .c{font-size:15px}
+  .task .dran{font-size:14px}
+}
 /* ===== Hochformat / Handy ===== */
 @media (orientation:portrait),(max-width:760px){
   .view{gap:14px;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
