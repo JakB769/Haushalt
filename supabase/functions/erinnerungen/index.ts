@@ -40,7 +40,8 @@ export function occurs(e: Ev, k: string): boolean {
 }
 
 Deno.serve(async (req) => {
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || (() => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return k.default || Object.values(k)[0]; } catch { return ""; } })();
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, key as string);
   let { data: cfg } = await sb.from("push_config").select("public_key,private_key").eq("id", 1).maybeSingle();
   if (!cfg) {
     const k = webpush.generateVAPIDKeys();
