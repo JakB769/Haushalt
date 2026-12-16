@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.8">
+<meta name="app-version" content="2026-12-16.9">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -843,7 +843,7 @@ function renderHome(){
   set("ts-meal",m&&m.dish?"Heute: <b>"+esc(m.dish)+"</b>":"Heute noch nichts geplant");
   const lg=lastGassi();
   set("ts-fri",lg?"Gassi <b>"+ago(lg.ts)+"</b>":"Noch kein Gassi");
-  set("ts-lit",haOk()?"Lampen &amp; Szenen":"Noch nicht verbunden");
+  set("ts-lit",haOk()?"Lampen &amp; Szenen":"Öffnet die WiZ-App");
   const sc=score(entries.filter(e=>new Date(e.ts)>=wstart(new Date()))).filter(x=>x.pts>0);
   set("ts-ov",sc.length?"Woche: <b>"+esc(sc[0].p.n)+"</b> vorne":"Diese Woche noch leer");
   set("ts-set","Personen &amp; Aufgaben");
@@ -1605,7 +1605,9 @@ function litRender(){
     }
     $("llist").appendChild(l)});
 }
-$("litbtn").onclick=()=>{go("lights");litRender();litLoad()};
+/* Licht: läuft über die WiZ-App. Die hat keine bekannte direkte Adresse, darum startet die Kachel
+   den Kurzbefehl „WiZ“ (Kurzbefehle-App, Aktion „App öffnen → WiZ“). Ist Home Assistant eingetragen, gibt es die Licht-Seite. */
+$("litbtn").onclick=()=>{if(haOk()){go("lights");litRender();litLoad();return}location.href="shortcuts://run-shortcut?name="+encodeURIComponent("WiZ")};
 $("lreload").onclick=litLoad;
 $("lback").onclick=goHome;
 
