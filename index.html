@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.19">
+<meta name="app-version" content="2026-12-16.20">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -525,6 +525,41 @@ textarea.field{resize:vertical}
   #upnext .it .tt2{max-width:none;flex:1}
   #upnext .it small{font-size:12px}
 }
+/* Kalender: Umschalter Woche/Monat und Wochenansicht */
+.seg{display:flex;padding:4px;gap:4px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid var(--hairline);flex-shrink:0}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:44px;font-size:16px;font-weight:700;color:var(--muted)}
+.seg button.on{background:rgba(255,255,255,.2);color:#fff;box-shadow:var(--shine)}
+#cgridwrap.wk #cwd{display:none}
+#cgrid.wk{grid-auto-rows:minmax(0,1fr)}
+#cgrid.wk .cday{gap:8px;padding:8px}
+#cgrid.wk .wh{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+#cgrid.wk .wdl{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#cgrid.wk .dn{font-size:20px;width:36px;height:36px}
+#cgrid.wk .cwev{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;width:100%}
+#cgrid.wk .chip{font-size:15px;white-space:normal;padding:6px 8px;line-height:1.25;border-radius:8px;flex-shrink:0;overflow-wrap:break-word;hyphens:auto;cursor:pointer}
+#cgrid.wk .chip b{display:block;font-size:13px;opacity:.9}
+#cgrid.wk .cmore{text-align:center}
+@media (max-width:760px){
+  #cnav{flex-wrap:wrap}
+  #cmode{order:-1;flex-basis:100%}
+  #cmode button{flex:1;min-height:40px}
+}
+@media (orientation:portrait),(max-width:760px){
+  #cgrid.wk{grid-template-columns:1fr;grid-auto-rows:auto}
+  #cgrid.wk .cday{flex-direction:row;align-items:flex-start;min-height:56px;padding:8px 10px}
+  #cgrid.wk .wh{width:44px;flex-shrink:0}
+  #cgrid.wk .wdl{font-size:12px}
+  #cgrid.wk .dn{font-size:16px;width:30px;height:30px}
+  #cgrid.wk .cwev{flex:1;align-self:center}
+  #cgrid.wk .chip{font-size:15px;height:auto;width:auto;padding:6px 9px}
+  #cgrid.wk .chip b{display:inline;font-size:14px}
+  #cgrid.wk .cmore{text-align:left}
+}
+@media (min-width:1200px) and (min-height:640px){
+  .seg button{min-height:52px;font-size:19px;padding:0 22px}
+  #cgrid.wk .chip{font-size:18px;padding:8px 10px}
+  #cgrid.wk .chip b{font-size:15px}
+}
 /* Große Bildschirme (Mac/Laptop): breiter und größere Knöpfe */
 @media (min-width:1200px) and (min-height:640px){
   .wrapc{width:min(1500px,100%)}
@@ -627,7 +662,7 @@ textarea.field{resize:vertical}
   </div>
   <div class="cbody">
     <div class="panel glass" id="cgridwrap">
-      <div id="cnav"><button class="pill" id="cprev" aria-label="Voriger Monat">‹</button><div class="mt" id="cmt"></div><button class="pill" id="ctoday">Heute</button><button class="pill" id="cnext" aria-label="Nächster Monat">›</button></div>
+      <div id="cnav"><div class="seg" id="cmode"><button data-m="w">Woche</button><button data-m="m">Monat</button></div><button class="pill" id="cprev" aria-label="Voriger Monat">‹</button><div class="mt" id="cmt"></div><button class="pill" id="ctoday">Heute</button><button class="pill" id="cnext" aria-label="Nächster Monat">›</button></div>
       <div id="cwd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
       <div id="cgrid"></div>
     </div>
@@ -1080,6 +1115,7 @@ $("oback").onclick=goHome;
 $("omonth").onchange=()=>renderOverview(true);
 
 /* ===== Familienkalender (Tabelle calendar_events, RPCs add_event/update_event/delete_event, siehe kalender.sql) ===== */
+let CMODE="m";try{CMODE=localStorage.getItem("haushalt_calmode")==="w"?"w":"m"}catch(e){}
 const CAL={events:[],month:null,sel:null,edit:null,pp:[],missing:false,sig:"",up:[]};
 const FAMILY={id:"",n:"Ganze Familie",c:"#9b8cff"};
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1164,22 +1200,40 @@ function upFit(){
   const rows=matchMedia("(orientation:portrait),(max-width:760px)").matches?2:1,tops=[];let cut=false;
   its.forEach(x=>{if(cut){x.style.display="none";return}const t=x.offsetTop;if(!tops.includes(t))tops.push(t);if(tops.length>rows){cut=true;x.style.display="none"}});
 }
+/* Montag der Woche, in der der gewählte Tag liegt */
+function weekStart(k){const d=pdate(k);return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)}
 function calRender(){
-  const m=CAL.month,y=m.getFullYear(),mo=m.getMonth();
-  $("cmt").textContent=MN[mo]+" "+y;
-  const first=new Date(y,mo,1),lead=(first.getDay()+6)%7,start=new Date(y,mo,1-lead);
+  const m=CAL.month,y=m.getFullYear(),mo=m.getMonth(),wk=CMODE==="w";
   const today=dkey(new Date()),byDay={};
   CAL.events.forEach(e=>{(byDay[e.day]=byDay[e.day]||[]).push(e)});
-  const g=$("cgrid");g.innerHTML="";
-  const weeks=Math.ceil((lead+new Date(y,mo+1,0).getDate())/7);
-  for(let i=0;i<weeks*7;i++){
+  const g=$("cgrid");g.innerHTML="";g.classList.toggle("wk",wk);
+  $("cgridwrap").classList.toggle("wk",wk);
+  [...$("cmode").children].forEach(b=>b.classList.toggle("on",b.dataset.m===CMODE));
+  $("cprev").setAttribute("aria-label",wk?"Vorige Woche":"Voriger Monat");$("cnext").setAttribute("aria-label",wk?"Nächste Woche":"Nächster Monat");
+  let start,n;
+  if(wk){
+    start=weekStart(CAL.sel);n=7;
+    const e=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6);
+    $("cmt").textContent=start.getMonth()===e.getMonth()?start.getDate()+".–"+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+". "+e.getFullYear()
+      :start.getDate()+". "+MN[start.getMonth()].slice(0,3)+". – "+e.getDate()+". "+MN[e.getMonth()].slice(0,3)+". "+e.getFullYear();
+  }else{
+    $("cmt").textContent=MN[mo]+" "+y;
+    const lead=(new Date(y,mo,1).getDay()+6)%7;start=new Date(y,mo,1-lead);
+    n=Math.ceil((lead+new Date(y,mo+1,0).getDate())/7)*7;
+  }
+  for(let i=0;i<n;i++){
     const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=dkey(d);
     const list=(byDay[k]||[]).slice().sort(calSort);
     const b=document.createElement("button");
-    b.className="cday"+(d.getMonth()!==mo?" out":"")+(k===today?" today":"")+(k===CAL.sel?" sel":"");
-    b.innerHTML='<span class="dn">'+d.getDate()+'</span>'+list.slice(0,3).map(e=>'<span class="chip" style="background:'+calP(e.person_id).c+'">'+(e.start_time?hm(e.start_time)+" ":"")+esc(e.title)+'</span>').join("")+(list.length>3?'<span class="cmore">+'+(list.length-3)+' mehr</span>':"");
-    b.onclick=()=>{
-      if(CAL.sel===k&&d.getMonth()===mo){calOpenEdit(null,k);return}
+    b.className="cday"+(!wk&&d.getMonth()!==mo?" out":"")+(k===today?" today":"")+(k===CAL.sel?" sel":"");
+    const chip=e=>'<span class="chip" style="background:'+calP(e.person_id).c+'">'+(e.start_time?'<b>'+hm(e.start_time)+'</b> ':"")+esc(e.title)+'</span>';
+    if(wk)b.innerHTML='<span class="wh"><span class="wdl">'+WD[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></span><span class="cwev">'+(list.length?list.map(chip).join(""):'<span class="cmore">–</span>')+'</span>';
+    else b.innerHTML='<span class="dn">'+d.getDate()+'</span>'+list.slice(0,3).map(chip).join("")+(list.length>3?'<span class="cmore">+'+(list.length-3)+' mehr</span>':"");
+    b.onclick=ev=>{
+      /* Wochenansicht: Tipp auf einen Termin öffnet ihn direkt */
+      const c=wk&&ev.target.closest(".chip");
+      if(c){const i=[...b.querySelectorAll(".chip")].indexOf(c);if(list[i]){CAL.sel=k;calRender();calOpenEdit(list[i]);return}}
+      if(CAL.sel===k&&(wk||d.getMonth()===mo)){calOpenEdit(null,k);return}
       CAL.sel=k;
       if(d.getMonth()!==mo){CAL.month=new Date(d.getFullYear(),d.getMonth(),1);calLoad(true)}
       calRender();
@@ -1269,6 +1323,11 @@ function calShow(day){
   go("calendar");calRender();calLoad(true);
 }
 function calShift(n){
+  if(CMODE==="w"){
+    const s=pdate(CAL.sel);s.setDate(s.getDate()+7*n);CAL.sel=dkey(s);
+    const nm=new Date(s.getFullYear(),s.getMonth(),1),ch=+nm!==+CAL.month;CAL.month=nm;
+    calRender();calLoad(ch||true);return;
+  }
   CAL.month=new Date(CAL.month.getFullYear(),CAL.month.getMonth()+n,1);
   const s=pdate(CAL.sel);
   if(s.getMonth()!==CAL.month.getMonth()||s.getFullYear()!==CAL.month.getFullYear())CAL.sel=dkey(CAL.month);
@@ -1281,6 +1340,8 @@ $("cback").onclick=()=>{goHome();upLoad()};
 $("cprev").onclick=()=>calShift(-1);
 $("cnext").onclick=()=>calShift(1);
 $("ctoday").onclick=calShow;
+$("cmode").onclick=ev=>{const b=ev.target.closest("button");if(!b||b.dataset.m===CMODE)return;CMODE=b.dataset.m;try{localStorage.setItem("haushalt_calmode",CMODE)}catch(e){}
+  const s=pdate(CAL.sel);CAL.month=new Date(s.getFullYear(),s.getMonth(),1);calRender();calLoad(true)};
 $("cadd").onclick=()=>calOpenEdit(null);
 $("cadd2").onclick=()=>calOpenEdit(null,CAL.sel);
 
