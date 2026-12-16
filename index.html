@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.2">
+<meta name="app-version" content="2026-12-16.3">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -75,7 +75,8 @@ select option{color:#000}
 .task:active{transform:scale(.97)}
 .task .e{flex-shrink:0;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:40px;
   background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -6px 14px rgba(0,0,0,.12)}
-.task .n{font-size:25px;font-weight:700;line-height:1.15}
+.task>span:last-child{flex:1;min-width:0}
+.task .n{font-size:25px;font-weight:700;line-height:1.15;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .task .c{font-size:16px;color:var(--muted);margin-top:5px}
 .task .c b{color:var(--text)}
 .task.add{background:rgba(255,255,255,.04);border:2px dashed rgba(255,255,255,.3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -167,7 +168,9 @@ select option{color:#000}
 #upnext .ic{font-size:26px}
 #upnext .items{display:flex;gap:10px;flex-wrap:wrap;min-width:0;flex:1}
 #upnext .it{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600}
-#upnext .it small{color:var(--muted);font-weight:500}
+#upnext .it small{color:var(--muted);font-weight:500;flex-shrink:0}
+#upnext .it{min-width:0;max-width:100%}
+#upnext .it .tt2{overflow:hidden;text-overflow:ellipsis;min-width:0}
 #upnext .go{color:var(--muted);font-size:22px}
 .cbody{flex:1;display:grid;grid-template-columns:2fr 1fr;gap:18px;min-height:0}
 #cgridwrap{gap:10px}
@@ -391,7 +394,7 @@ textarea.field{resize:vertical}
   #tasks{grid-template-columns:1fr;grid-auto-rows:auto;flex:none;overflow:visible}
   .task{min-height:92px;gap:16px;padding:0 18px}
   .task .e{width:58px;height:58px;font-size:32px}
-  .task .n{font-size:22px}
+  .task .n{font-size:clamp(18px,5.6vw,22px)}
   .body{grid-template-columns:1fr;flex:none}
   .rp{overflow:visible}
   #pie{width:min(70vw,300px)}
@@ -435,7 +438,7 @@ textarea.field{resize:vertical}
   #home .bar .side#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   #nav .nb{flex-direction:column;justify-content:center;gap:2px;min-height:66px;padding:6px 2px!important;border-radius:18px;font-size:13px!important;width:auto!important}
   #nav .ni{font-size:24px}
-  #nav .lbl,#nav .lp{display:block;white-space:nowrap}
+  #nav .lbl,#nav .lp{display:block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.4vw,13px)}
   #mdays{grid-template-columns:1fr;flex:none;overflow:visible}
   .mday{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 16px}
   .mday .wd{width:100%}
@@ -466,7 +469,7 @@ textarea.field{resize:vertical}
     <div><h1>Haushalt</h1><div class="clock sub"></div></div>
     <div class="side" id="nav"><button class="pill nb" id="calbtn"><span class="ni">📅</span><span class="lbl">Kalender</span></button><button class="pill nb" id="shopbtn"><span class="ni">🛒</span><span class="lbl">Einkauf</span><span class="badge" id="shopn"></span></button><button class="pill nb" id="mealbtn"><span class="ni">🍝</span><span class="lbl">Essen</span></button><button class="pill nb" id="fribtn"><span class="ni">🐕</span><span class="lbl">Frieda</span></button><button class="pill nb" id="litbtn"><span class="ni">💡</span><span class="lbl">Licht</span></button><button class="pill nb" id="ovbtn"><span class="ni">📊</span><span class="lbl">Übersicht</span></button><button class="pill nb" id="setbtn" aria-label="Einstellungen"><span class="ni">⚙️</span><span class="lp">Optionen</span></button></div>
   </div>
-  <button class="glass" id="upnext"><span class="ic">📅</span><span class="items" id="upitems"></span><span class="go">›</span></button>
+  <button class="glass" id="upnext" aria-label="Nächste Termine"><span class="items" id="upitems"></span><span class="go">›</span></button>
   <div id="tasks"></div>
 </div>
 
@@ -994,7 +997,7 @@ function renderUp(){
   /* vorbei ist nur, was heute schon zu Ende ist */
   const list=CAL.up.filter(e=>e.day>today||!e.start_time||hm(e.end_time||e.start_time)>=now).slice(0,3);
   $("upnext").classList.toggle("on",list.length>0);
-  $("upitems").innerHTML=list.map(e=>'<span class="it">'+dot(calP(e.person_id))+esc(e.title)+' <small>'+dayWord(e.day)+(e.start_time?" · "+hm(e.start_time):"")+'</small></span>').join("");
+  $("upitems").innerHTML=list.map(e=>'<span class="it">'+dot(calP(e.person_id))+'<span class="tt2">'+esc(e.title)+'</span><small>'+dayWord(e.day)+(e.start_time?" · "+hm(e.start_time):"")+'</small></span>').join("");
 }
 function calRender(){
   const m=CAL.month,y=m.getFullYear(),mo=m.getMonth();
