@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.11">
+<meta name="app-version" content="2026-12-16.12">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -1636,11 +1636,12 @@ function litRender(){
     }
     $("llist").appendChild(l)});
 }
-/* Kurzbefehl starten. Im Browser kommt man danach per x-success wieder zurück;
-   als Home-Bildschirm-App würde das Safari öffnen, dort also ohne Rücksprung. */
+/* Kurzbefehl starten und danach zurückspringen (x-success). Im Browser geht es zurück auf die Seite (#licht),
+   als Home-Bildschirm-App über webapp:// (iOS 16.4+), das die laufende Web-App wieder nach vorne holt. */
 function runShortcut(name){
-  const n=encodeURIComponent(name),back=encodeURIComponent(location.href.split("#")[0]+"#licht");
-  location.href=navigator.standalone?"shortcuts://run-shortcut?name="+n:"shortcuts://x-callback-url/run-shortcut?name="+n+"&x-success="+back+"&x-cancel="+back+"&x-error="+back;
+  const n=encodeURIComponent(name);
+  const back=encodeURIComponent(navigator.standalone?"webapp://"+location.host+location.pathname:location.href.split("#")[0]+"#licht");
+  location.href="shortcuts://x-callback-url/run-shortcut?name="+n+"&x-success="+back+"&x-cancel="+back+"&x-error="+back;
 }
 $("litbtn").onclick=()=>{go("lights");litRender();if(haOk())litLoad()};
 $("lreload").onclick=litLoad;
