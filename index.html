@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.13">
+<meta name="app-version" content="2026-12-16.14">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -466,6 +466,7 @@ textarea.field{resize:vertical}
   .cbody .panel{padding:16px}
   #upnext{padding:10px 12px;gap:8px}
   #upnext .it{padding:6px 10px;gap:6px;font-size:15px}
+
   .p{padding:24px 6px;font-size:23px}
   .p.sm{padding:12px 4px;font-size:16px}
   /* neue Bereiche am Handy */
@@ -499,6 +500,14 @@ textarea.field{resize:vertical}
   #mdlg .btns{gap:8px;flex-wrap:nowrap}
   #mdlg .btns .pill{min-height:46px;padding:0 12px;font-size:15px}
   #ssug button:nth-child(n+9){display:none}
+}
+/* Handy: Termine im 2er-Raster, zwei Zeilen = vier Termine */
+@media (max-width:760px){
+  #upnext .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #upnext .it{padding:5px 9px;gap:5px;font-size:14px;max-width:none}
+  #upnext .it .dot{width:10px;height:10px}
+  #upnext .it .tt2{max-width:none;flex:1}
+  #upnext .it small{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -831,7 +840,9 @@ function dranHtml(tid){
 function renderChores(){
   const mk=mkey(new Date()),box=$("tasks");
   box.innerHTML="";
-  tasks().forEach(t=>{
+  /* die Wechsel-Aufgaben von Jakob und Simon zuerst */
+  const top=["valentin","geschirr","gassi"],rk=t=>{const i=top.indexOf(t.id);return i<0?99:i};
+  tasks().sort((a,b)=>rk(a)-rk(b)).forEach(t=>{
     const b=document.createElement("button");b.className="task glass";
     b.innerHTML='<span class="e">'+esc(t.e)+'</span><span><div class="n">'+esc(t.n)+'</div>'+dranHtml(t.id)+'</span>';
     b.onclick=()=>openTask(t.id);
@@ -1092,7 +1103,7 @@ async function calLoad(force){
 /* Startseite: die nächsten Termine (heute bis +7 Tage) */
 async function upLoad(){
   if(!PIN||CAL.missing)return;
-  const t=new Date(),to=new Date(t.getFullYear(),t.getMonth(),t.getDate()+21);
+  const t=new Date(),to=new Date(t.getFullYear(),t.getMonth(),t.getDate()+60);
   try{CAL.up=expand(await evGet(rangeQ(dkey(t),dkey(to))+"&order=day.asc,start_time.asc.nullsfirst&limit=200"),dkey(t),dkey(to)).sort(calSort);renderUp();wallRender()}
   catch(e){if(calMissing(e))CAL.missing=true}
 }
