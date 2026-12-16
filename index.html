@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.23">
+<meta name="app-version" content="2026-12-16.24">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -225,7 +225,12 @@ select option{color:#000}
 .urow select{min-height:48px;font-size:16px;padding:0 40px 0 16px;text-transform:none;letter-spacing:0}
 .uhelp{color:var(--muted);font-size:14px;margin:4px 0 0;line-height:1.4}
 #uldlg ol{margin:0;padding-left:22px;color:var(--muted);font-size:16px;line-height:1.5}
-#uldlg .field{flex:none}
+#uldlg .field{flex:none;width:100%;box-sizing:border-box;font-size:17px;padding:10px 14px}
+#uldlg .box{max-height:92vh;overflow:auto;gap:12px}
+#uldlg .ulg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#uldlg .ulg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;min-width:0}
+#uldlg summary{color:var(--muted);font-size:15px;cursor:pointer;margin-bottom:8px}
+@media (max-width:560px){#uldlg .ulg{grid-template-columns:1fr}}
 #cdaylist .bar2{width:6px;border-radius:3px;flex-shrink:0}
 #cdaylist .tm{font-size:14px;color:var(--muted);font-weight:600}
 #cdaylist .ti{font-size:18px;font-weight:700}
@@ -783,7 +788,7 @@ textarea.field{resize:vertical}
     <div class="scol">
     <div class="panel glass"><p class="hint">Aufgaben · Symbol, Name, Punkte</p><div class="srows" id="stlist"></div></div>
     <div class="panel glass"><p class="hint">WebUntis · Stundenplan im Kalender</p><div class="srows" id="sulist"></div>
-      <p class="uhelp">„Nur Prüfungen“ zeigt Prüfungen, entfallene Stunden und Schultermine. Der WebUntis-Link bleibt geheim in der Datenbank, abgeglichen wird jede Stunde.</p></div>
+      <p class="uhelp">„Nur Prüfungen“ zeigt Prüfungen, entfallene Stunden, Ferien und Schultermine. Der WebUntis-Zugang bleibt geheim in der Datenbank, abgeglichen wird jede Stunde.</p></div>
     </div>
     <div class="panel glass" id="sdev"><p class="hint">Dieses Gerät · wird sofort gespeichert</p>
       <div class="dgrid">
@@ -812,8 +817,12 @@ textarea.field{resize:vertical}
 <div class="dlg" id="cfdlg"><div class="box glass"><button id="cfclose" aria-label="Schließen">&times;</button><h2 id="cftitle"></h2><p id="cfsub"></p><div id="cfwhen"><label for="cfts">Wann erledigt?</label><div class="wrow"><input id="cfts" type="datetime-local" step="900"><button class="pill" id="cfnow" type="button">Jetzt</button></div><div id="cfhint"></div></div><div class="pbtns"><button id="cfno">Nein</button><button id="cfyes">Ja, buchen</button></div></div></div>
 <div class="dlg" id="uidlg"><div class="box glass"><h2 id="uitit"></h2><p class="meta" id="uiwhen"></p><p id="uinote"></p><p class="meta" id="uikind"></p><div class="btns"><button class="pill primary" id="uiok">Schließen</button></div></div></div>
 <div class="dlg" id="uldlg"><div class="box glass"><h2 id="ultit">WebUntis verbinden</h2>
-  <ol><li>WebUntis im Browser öffnen und anmelden</li><li>Rechts oben auf das Profil, dann „Freigaben“</li><li>Bei „Zugriff über iCal“ auf „Veröffentlichen“ bzw. den iCal-Knopf, dann den Link kopieren</li></ol>
-  <input class="field" id="ulurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….webuntis.com/WebUntis/…">
+  <ol><li>WebUntis im Browser öffnen, Profil → „Freigaben“</li><li>Bei „Zugriff über Untis Mobile“ auf „Anzeigen“</li><li>Server, Schule, Benutzer und Schlüssel hier abschreiben</li></ol>
+  <div class="ulg"><label>Server<input class="field" id="ulsrv" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="graphische.webuntis.com"></label>
+  <label>Schule<input class="field" id="ulsch" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>Benutzer<input class="field" id="ulusr" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>Schlüssel<input class="field" id="ulkey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ABCD EFGH IJKL MNOP"></label></div>
+  <details id="ulmore"><summary>Stattdessen iCal-Link</summary><input class="field" id="ulurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….webuntis.com/WebUntis/…"></details>
   <div class="btns"><button class="pill" id="uloff">Trennen</button><button class="pill" id="ulcancel">Abbrechen</button><button class="pill primary" id="ulsave">Verbinden</button></div></div></div>
 <div class="dlg" id="pindlg"><div class="box glass"><h2>Familien-PIN</h2><p id="pinmsg"></p><input id="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN"><button class="pill primary" id="pinok">Weiter</button></div></div>
 <div class="dlg" id="edlg"><div class="box glass">
@@ -1489,16 +1498,19 @@ async function untStatus(){
 let ulP=null;
 function untLink(p,has){
   ulP=p;$("ultit").textContent="WebUntis für "+p.n;$("ulurl").value="";
-  $("ulurl").placeholder=has?"Neuer Link (der alte bleibt geheim)":"https://….webuntis.com/WebUntis/…";
+  /* Server und Schule vom letzten Mal vorschlagen (nicht geheim), Benutzer und Schlüssel nie speichern */
+  let last={};try{last=JSON.parse(localStorage.getItem("haushalt_untis_school")||"{}")||{}}catch(e){}
+  $("ulsrv").value=last.s||"graphische.webuntis.com";$("ulsch").value=last.c||"";$("ulusr").value="";$("ulkey").value="";$("ulmore").open=false;
+  $("ulkey").placeholder=has?"Neuer Schlüssel (der alte bleibt geheim)":"z. B. ABCD EFGH IJKL MNOP";
   $("uloff").style.display=has?"":"none";$("ulsave").textContent=has?"Ersetzen":"Verbinden";
-  show("uldlg");setTimeout(()=>$("ulurl").focus(),50);
+  show("uldlg");setTimeout(()=>$(last.c?"ulusr":"ulsch").focus(),50);
 }
 async function untSync(pid){
   try{const r=await fetch(SB+"/functions/v1/webuntis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({person:pid})});return await r.json()}catch(e){return null}
 }
 async function untSave(url){
   const p=ulP;if(!p)return;
-  if(url&&!/^(https|webcals?):\/\/[^\/]*(webuntis\.com|untis\.at|untis\.com)(:\d+)?\//i.test(url)){toast("Das ist kein WebUntis-Link");return}
+  if(url&&!/^(https|webcals?):\/\/[^\/]*(webuntis\.com|untis\.at|untis\.com)(:\d+)?\//i.test(url)&&!/^untis:\/\/setschool\?/i.test(url)){toast("Das ist kein WebUntis-Link");return}
   hide("uldlg");
   try{await rpc("set_untis_feed",{p_person:p.id,p_url:url})}catch(e){if(/WebUntis/.test(e.message))toast("Das ist kein WebUntis-Link");return}
   UNT.missing=false;
@@ -1508,8 +1520,16 @@ async function untSave(url){
   toast(!x?"Gespeichert, wird in der nächsten Stunde geladen":x.fehler?"⚠ "+x.fehler:"✓ "+x.n_exam+" Prüfungen, "+x.n_cancel+" Entfälle, "+x.n_total+" Einträge");
   await untStatus();CAL.sig="";upLoad();
 }
-$("ulsave").onclick=()=>{const v=$("ulurl").value.trim();if(!v){toast("Bitte den Link einfügen");return}untSave(v)};
-$("ulurl").onkeydown=e=>{if(e.key==="Enter")$("ulsave").click()};
+$("ulsave").onclick=()=>{
+  const v=$("ulurl").value.trim();if(v){untSave(v);return}
+  const srv=$("ulsrv").value.trim().replace(/^https?:\/\//i,"").replace(/\/.*$/,"").toLowerCase(),sch=$("ulsch").value.trim(),usr=$("ulusr").value.trim(),key=$("ulkey").value.replace(/\s+/g,"").toUpperCase();
+  if(!srv||!sch||!usr||!key){toast("Bitte Server, Schule, Benutzer und Schlüssel ausfüllen");return}
+  if(!/^[a-z0-9.-]+\.(webuntis\.com|untis\.at|untis\.com)$/.test(srv)){toast("Server sieht nicht nach WebUntis aus");return}
+  if(!/^[A-Z2-7]{8,64}=*$/.test(key)){toast("Der Schlüssel besteht nur aus Buchstaben und Ziffern 2–7");return}
+  try{localStorage.setItem("haushalt_untis_school",JSON.stringify({s:srv,c:sch}))}catch(e){}
+  untSave("untis://setschool?url="+encodeURIComponent(srv)+"&school="+encodeURIComponent(sch)+"&user="+encodeURIComponent(usr)+"&key="+key);
+};
+["ulurl","ulkey"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter")$("ulsave").click()});
 $("uloff").onclick=()=>{const p=ulP;hide("uldlg");ask("WebUntis trennen?","Die Schultermine von "+(p&&p.n)+" verschwinden aus dem Kalender.","Ja, trennen",()=>{ulP=p;untSave("")})};
 $("ulcancel").onclick=()=>hide("uldlg");
 $("uiok").onclick=()=>hide("uidlg");
