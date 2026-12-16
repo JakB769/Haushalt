@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.4">
+<meta name="app-version" content="2026-12-16.5">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -1485,13 +1485,16 @@ $("lreload").onclick=litLoad;
 $("lback").onclick=goHome;
 
 /* ===== Erinnerungen (Web-Push). Server-Teil: supabase/functions/erinnerungen ===== */
-const VAPID="BNYZ8Is3TseKLeSDoOtob_2Ylw7zsyP8aydNioS0E54fWWnyIKkkBqv-omehatVfmMRyAbH9M4rki4a1zJhXbOA";/* öffentlicher Push-Schlüssel (der geheime liegt nur auf dem Server) */
+/* öffentlicher Push-Schlüssel; der Server erzeugt ihn beim ersten Lauf (get_push_key) */
+let VAPID="";
+async function pushKey(){if(!VAPID&&PIN)try{VAPID=(await api("rpc/get_push_key",{method:"POST",body:"{}"}))||""}catch(e){}return VAPID}
 const pushable=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function pushSub(){if(!pushable())return null;const reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null}
 async function pushStatus(){
   let s="",can=false,sub=null;
+  await pushKey();
   try{sub=await pushSub()}catch(e){}
   if(!VAPID)s="Fast fertig: der Server-Teil wird noch eingerichtet. Danach hier einschalten.";
   else if(!pushable())s=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone()?"Am iPhone geht das nur, wenn die App vom Home-Bildschirm geöffnet wird (Teilen → Zum Home-Bildschirm).":"Dieses Gerät kann keine Benachrichtigungen.";
