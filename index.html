@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.9">
+<meta name="app-version" content="2026-12-16.10">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -354,7 +354,7 @@ textarea.field{resize:vertical}
 .vet span{font-size:15px;color:var(--muted)}
 
 /* ===== Licht ===== */
-#lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+#lgrid,#lwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .scene{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border-radius:var(--r-lg);color:var(--text);text-align:left;font-size:19px;font-weight:700;min-height:110px;transition:transform .15s}
 .scene:active{transform:scale(.96)}
 .scene .se{font-size:34px}
@@ -364,6 +364,10 @@ textarea.field{resize:vertical}
 #llist .lon{color:#ffbf2e}
 #lwrap .panel{gap:12px}
 #lwrap{overflow:auto}
+#lwrap .panel{flex:none}
+#lwhint{margin:0;font-size:14px}
+#sllist .srow{flex-wrap:wrap}
+#sllist .srow input{flex:1 1 30%;min-width:0}
 
 /* ===== Einstellungen: Dieses Gerät ===== */
 #sdev{grid-column:1/-1}
@@ -480,7 +484,8 @@ textarea.field{resize:vertical}
   #flogp{flex:none;overflow:visible}
   #shopwrap .panel{flex:none;overflow:visible}
   .wrapc{flex:none}
-  #lgrid{grid-template-columns:1fr 1fr}
+  #lgrid,#lwgrid{grid-template-columns:1fr 1fr}
+  #sllist .srow input[placeholder="Kurzbefehl"]{order:5;flex-basis:100%;margin-left:0}
   #wall.on{grid-template-columns:1fr;grid-template-rows:none;padding:max(22px,env(safe-area-inset-top)) 18px 30px;overflow:auto;align-content:start}
   .wl-b{grid-template-columns:1fr}
   #wall .wl-l{align-items:center;text-align:center}
@@ -641,6 +646,7 @@ textarea.field{resize:vertical}
   </div>
   <div class="wrapc" id="lwrap">
     <div class="setup" id="lmsg"></div>
+    <div class="panel glass" id="lwiz"><p class="hint">WiZ · per Kurzbefehl</p><div id="lwgrid"></div><p class="fst" id="lwhint">Jeder Knopf startet einen Kurzbefehl mit gleichem Namen. Anlegen in der Kurzbefehle-App, Knöpfe ändern unter ⚙️ Einstellungen → Licht-Knöpfe.</p></div>
     <div class="panel glass" id="lscp"><p class="hint">Szenen</p><div id="lgrid"></div></div>
     <div class="panel glass" id="llp"><p class="hint">Lampen</p><ul class="list" id="llist"></ul></div>
   </div>
@@ -669,6 +675,7 @@ textarea.field{resize:vertical}
     <div id="snote"></div>
     <div class="panel glass"><p class="hint">Personen</p><div class="srows" id="splist"></div><button class="pill wide" id="spadd">+ Person hinzufügen</button></div>
     <div class="panel glass"><p class="hint">Aufgaben · Symbol, Name, Punkte</p><div class="srows" id="stlist"></div></div>
+    <div class="panel glass"><p class="hint">Licht-Knöpfe · Symbol, Name, Kurzbefehl</p><div class="srows" id="sllist"></div><button class="pill wide" id="sladd">+ Knopf hinzufügen</button></div>
     <div class="panel glass" id="sdev"><p class="hint">Dieses Gerät · wird sofort gespeichert</p>
       <div class="dgrid">
         <div class="dsec"><h3>🖼️ Wandmodus</h3><p>Für das Tablet an der Wand: nach einer Pause erscheinen Uhr, Termine, Essen und wer dran ist. Nachts (22–6 Uhr) gedimmt, der Bildschirm bleibt an.</p>
@@ -737,8 +744,10 @@ const DEF_PEOPLE=[
 ];
 const SKEY="haushalt_settings_v1";
 /* ptv 2: seit 16.12.2026 gibt jede Aufgabe 1 Punkt; ältere Punkte-Einstellungen werden dabei verworfen */
-function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2}}
-let SET={people:DEF_PEOPLE,tasks:{},ptv:2},SHARED=false,sCheck=true;
+/* Licht-Knöpfe: jeder startet einen iOS-Kurzbefehl (s) mit WiZ-Aktion; in den Einstellungen änderbar */
+const DEF_LIGHTS=[{e:"💡",n:"Alles an",s:"Licht an"},{e:"🌙",n:"Alles aus",s:"Licht aus"},{e:"🛋️",n:"Gemütlich",s:"Licht gemütlich"},{e:"🎬",n:"Film",s:"Licht Film"},{e:"📱",n:"WiZ-App",s:"WiZ"}];
+function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2,lights:Array.isArray(x.lights)?x.lights:DEF_LIGHTS.map(l=>Object.assign({},l))}}
+let SET={people:DEF_PEOPLE,tasks:{},ptv:2,lights:DEF_LIGHTS},SHARED=false,sCheck=true;
 try{const x=JSON.parse(localStorage.getItem(SKEY)||"null");if(x&&Array.isArray(x.people)&&x.people.length)SET=normSet(x)}catch(e){}
 let PEOPLE=SET.people;
 const active=()=>PEOPLE.filter(p=>!p.off);
@@ -843,7 +852,7 @@ function renderHome(){
   set("ts-meal",m&&m.dish?"Heute: <b>"+esc(m.dish)+"</b>":"Heute noch nichts geplant");
   const lg=lastGassi();
   set("ts-fri",lg?"Gassi <b>"+ago(lg.ts)+"</b>":"Noch kein Gassi");
-  set("ts-lit",haOk()?"Lampen &amp; Szenen":"Öffnet die WiZ-App");
+  set("ts-lit",(SET.lights||[]).length?(SET.lights||[]).slice(0,3).map(l=>esc(l.n||l.s)).join(" · "):"Lampen &amp; Szenen");
   const sc=score(entries.filter(e=>new Date(e.ts)>=wstart(new Date()))).filter(x=>x.pts>0);
   set("ts-ov",sc.length?"Woche: <b>"+esc(sc[0].p.n)+"</b> vorne":"Diese Woche noch leer");
   set("ts-set","Personen &amp; Aufgaben");
@@ -1264,7 +1273,23 @@ function renderSettings(){
     const l=document.createElement("span");l.className="pl";l.textContent="Punkte";
     r.append(e,n,pt,l);tl.appendChild(r);
   });
+  renderLightRows();
 }
+function renderLightRows(){
+  const ll=$("sllist");ll.innerHTML="";
+  draft.lights=draft.lights||[];
+  draft.lights.forEach((l,i)=>{
+    const r=document.createElement("div");r.className="srow";
+    const e=document.createElement("button");e.className="emo";e.textContent=l.e||"💡";e.setAttribute("aria-label","Symbol");
+    e.onclick=()=>pickEmoji(e.textContent,v=>{e.textContent=v;l.e=v});
+    const n=document.createElement("input");n.type="text";n.maxLength=24;n.value=l.n||"";n.placeholder="Name";n.oninput=()=>l.n=n.value;
+    const k=document.createElement("input");k.type="text";k.maxLength=40;k.value=l.s||"";k.placeholder="Kurzbefehl";k.oninput=()=>l.s=k.value;k.setAttribute("aria-label","Name des Kurzbefehls");
+    const x=document.createElement("button");x.className="xdel";x.textContent="\u2715";x.setAttribute("aria-label","Entfernen");
+    x.onclick=()=>{draft.lights.splice(i,1);renderLightRows()};
+    r.append(e,n,k,x);ll.appendChild(r);
+  });
+}
+$("sladd").onclick=()=>{draft.lights=draft.lights||[];draft.lights.push({e:"💡",n:"",s:""});renderLightRows();const ins=$("sllist").querySelectorAll("input");ins[ins.length-2].focus()};
 /* Nur Abweichungen vom Original speichern */
 function setTask(t,k,v){
   const o=Object.assign({},draft.tasks[t.id]);
@@ -1285,6 +1310,7 @@ $("ssave").onclick=async()=>{
   if(d.people.some(p=>!p.off&&!p.n)){toast("Bitte alle Namen ausfüllen");return}
   /* Entfernte Personen ohne Einträge ganz löschen, sonst behalten (Statistik bleibt richtig) */
   d.people=d.people.filter(p=>!p.off||entries.some(e=>e.p===p.id));
+  d.lights=(d.lights||[]).map(l=>({e:l.e||"💡",n:(l.n||"").trim(),s:(l.s||"").trim()})).filter(l=>l.s).map(l=>(l.n||(l.n=l.s),l));
   if(SHARED){try{await rpc("save_settings",{p_data:d})}catch(e){return}}
   applySettings(d);draft=null;buildButtons();goHome();
   toast(SHARED?"Einstellungen gespeichert":"Gespeichert (nur dieses Gerät)");
@@ -1580,7 +1606,12 @@ function litRender(){
   if(!isOn("lights"))return;
   const sc=LIT.states.filter(s=>/^scene\./.test(s.entity_id)).sort((a,b)=>fname(a).localeCompare(fname(b)));
   const li=LIT.states.filter(s=>/^light\./.test(s.entity_id)&&s.state!=="unavailable").sort((a,b)=>fname(a).localeCompare(fname(b)));
-  $("lmsg").textContent=!haOk()?"Noch nicht verbunden. In den Einstellungen (⚙️ → Licht) die Home-Assistant-Adresse und einen Zugangsschlüssel eintragen.":LIT.err;
+  $("lmsg").textContent=haOk()?LIT.err:"";
+  /* WiZ-Knöpfe (Kurzbefehle) */
+  const wg=$("lwgrid");wg.innerHTML="";
+  (SET.lights||[]).filter(l=>l&&l.s).forEach(l=>{const b=document.createElement("button");b.className="scene glass";
+    b.innerHTML='<span class="se">'+esc(l.e||"💡")+'</span>'+esc(l.n||l.s);b.onclick=()=>runShortcut(l.s);wg.appendChild(b)});
+  if(!wg.children.length)wg.innerHTML='<div class="fst">Noch keine Knöpfe. Unter ⚙️ Einstellungen → Licht-Knöpfe anlegen.</div>';
   $("lscp").style.display=haOk()&&!LIT.err?"":"none";
   $("llp").style.display=haOk()&&!LIT.err&&li.length?"":"none";
   $("lgrid").innerHTML="";
@@ -1605,9 +1636,13 @@ function litRender(){
     }
     $("llist").appendChild(l)});
 }
-/* Licht: läuft über die WiZ-App. Die hat keine bekannte direkte Adresse, darum startet die Kachel
-   den Kurzbefehl „WiZ“ (Kurzbefehle-App, Aktion „App öffnen → WiZ“). Ist Home Assistant eingetragen, gibt es die Licht-Seite. */
-$("litbtn").onclick=()=>{if(haOk()){go("lights");litRender();litLoad();return}location.href="shortcuts://run-shortcut?name="+encodeURIComponent("WiZ")};
+/* Kurzbefehl starten. Im Browser kommt man danach per x-success wieder zurück;
+   als Home-Bildschirm-App würde das Safari öffnen, dort also ohne Rücksprung. */
+function runShortcut(name){
+  const n=encodeURIComponent(name),back=encodeURIComponent(location.href.split("#")[0]);
+  location.href=navigator.standalone?"shortcuts://run-shortcut?name="+n:"shortcuts://x-callback-url/run-shortcut?name="+n+"&x-success="+back+"&x-cancel="+back+"&x-error="+back;
+}
+$("litbtn").onclick=()=>{go("lights");litRender();if(haOk())litLoad()};
 $("lreload").onclick=litLoad;
 $("lback").onclick=goHome;
 
