@@ -10,7 +10,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const TZ = "Europe/Vienna";
-const PAST_DAYS = 14, FUTURE_DAYS = 200;
+const PAST_DAYS = 14, FUTURE_DAYS = 200, LESSON_DAYS = 70;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 
 type Row = { person_id: string; title: string; day: string; start_time: string | null; end_time: string | null; kind: string; info: string | null };
@@ -131,8 +131,8 @@ async function mobileRows(person: string, u: string, from: string, to: string): 
     const cfg = await get("/api/app/config");
     const user = cfg?.data?.loginServiceConfig?.user, me = user?.persons?.find((p: { id: number }) => p.id === user.personId);
     if (!user || !me) throw new Error("WebUntis: Person nicht gefunden");
-    // Stundenplan: eine Woche zurück bis 8 Wochen voraus, in 4-Wochen-Stücken
-    const lend = addDays(from, PAST_DAYS + 56) < to ? addDays(from, PAST_DAYS + 56) : to;
+    // Stundenplan: eine Woche zurück bis 10 Wochen voraus, in 4-Wochen-Stücken (Prüfungen und Ferien: ganzer Zeitraum)
+    const lend = addDays(from, PAST_DAYS + LESSON_DAYS) < to ? addDays(from, PAST_DAYS + LESSON_DAYS) : to;
     for (let a = addDays(from, 7); a <= lend; a = addDays(a, 28)) {
       const b = addDays(a, 27) < lend ? addDays(a, 27) : lend;
       const tt = await rpc("getTimetable", { options: { element: { id: user.personId, type: me.type }, startDate: udate(a), endDate: udate(b), showLsText: true, showSubstText: true, showInfo: true, subjectFields: ["name", "longname"], roomFields: ["name"], teacherFields: ["name"] } });
@@ -161,7 +161,10 @@ async function mobileRows(person: string, u: string, from: string, to: string): 
       for (const h of (await rpc("getHolidays", {})) ?? []) {
         const s = kdate(h.startDate), e = kdate(h.endDate);
         if (e < from || s > to) continue;
-        out.push({ person_id: person, title: ("🏖 " + (h.longName || h.name) + (e > s ? ` (bis ${+e.slice(8)}.${+e.slice(5, 7)}.)` : "")).slice(0, 80), day: s < from ? from : s, start_time: null, end_time: null, kind: "event", info: null });
+        // eine Zeile pro Ferientag, info „🌴 bis …“ kennzeichnet Ferien (die App zeigt passende Symbole)
+        const bis = e > s ? `🌴 bis ${+e.slice(8)}.${+e.slice(5, 7)}.` : "🌴";
+        for (let d = s < from ? from : s; d <= e && d <= to; d = addDays(d, 1))
+          out.push({ person_id: person, title: String(h.longName || h.name).slice(0, 80), day: d, start_time: null, end_time: null, kind: "event", info: bis });
       }
     } catch { /* egal */ }
   } finally {
