@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.22">
+<meta name="app-version" content="2026-12-16.23">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -207,6 +207,25 @@ select option{color:#000}
 #cdayt{margin:0;font-size:24px;font-weight:800}
 #cmsg{color:var(--muted);font-size:16px}
 #cdaylist li{cursor:pointer;align-items:stretch}
+/* WebUntis-Einträge */
+.chip.un.agg{opacity:.62}
+.chip.un.cancel{text-decoration:line-through;opacity:.75}
+#cdaylist li.un.lesson{opacity:.8}
+#cdaylist li.un.lesson .ti{font-size:16px}
+#cdaylist li.un.cancel .ti{text-decoration:line-through}
+#uidlg .meta{color:var(--muted);font-size:16px;font-weight:600;margin:0}
+#uidlg #uinote{white-space:pre-line;font-size:17px;margin:0}
+#uidlg #uinote:empty{display:none}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}
+.urow .un2{font-size:19px;font-weight:700;min-width:0;display:flex;flex-direction:column;border-left:5px solid var(--pc);padding-left:10px}
+@media (max-width:560px){.urow{grid-template-columns:minmax(0,1fr) auto}.urow .un2{grid-column:1/-1}.urow select{width:100%;padding:0 34px 0 14px;background-position:right 12px center}}
+.urow.no{grid-template-columns:minmax(0,1fr) auto}.urow.no .un2{grid-column:auto}
+.urow .un2 small{font-size:13px;font-weight:600;color:var(--muted)}
+.urow .un2 small.err{color:#ff8a80}
+.urow select{min-height:48px;font-size:16px;padding:0 40px 0 16px;text-transform:none;letter-spacing:0}
+.uhelp{color:var(--muted);font-size:14px;margin:4px 0 0;line-height:1.4}
+#uldlg ol{margin:0;padding-left:22px;color:var(--muted);font-size:16px;line-height:1.5}
+#uldlg .field{flex:none}
 #cdaylist .bar2{width:6px;border-radius:3px;flex-shrink:0}
 #cdaylist .tm{font-size:14px;color:var(--muted);font-weight:600}
 #cdaylist .ti{font-size:18px;font-weight:700}
@@ -763,6 +782,8 @@ textarea.field{resize:vertical}
     </div>
     <div class="scol">
     <div class="panel glass"><p class="hint">Aufgaben · Symbol, Name, Punkte</p><div class="srows" id="stlist"></div></div>
+    <div class="panel glass"><p class="hint">WebUntis · Stundenplan im Kalender</p><div class="srows" id="sulist"></div>
+      <p class="uhelp">„Nur Prüfungen“ zeigt Prüfungen, entfallene Stunden und Schultermine. Der WebUntis-Link bleibt geheim in der Datenbank, abgeglichen wird jede Stunde.</p></div>
     </div>
     <div class="panel glass" id="sdev"><p class="hint">Dieses Gerät · wird sofort gespeichert</p>
       <div class="dgrid">
@@ -789,6 +810,11 @@ textarea.field{resize:vertical}
 <div class="dlg" id="dlg"><div class="box glass"><h2>Neue Aufgabe</h2><div class="srow"><button class="emo" id="ne" aria-label="Symbol wählen">📝</button><input id="nn" maxlength="30" placeholder="z. B. Wäsche aufhängen" style="flex:1;min-width:0"></div><div class="btns"><button class="pill" id="nc">Abbrechen</button><button class="pill primary" id="ny">Hinzufügen</button></div></div></div>
 <div class="dlg" id="adlg"><div class="box glass"><div class="hd"><h2 id="atitle">Alle Einträge</h2><button class="pill" id="ax">Schließen</button></div><ul class="list" id="alist"></ul></div></div>
 <div class="dlg" id="cfdlg"><div class="box glass"><button id="cfclose" aria-label="Schließen">&times;</button><h2 id="cftitle"></h2><p id="cfsub"></p><div id="cfwhen"><label for="cfts">Wann erledigt?</label><div class="wrow"><input id="cfts" type="datetime-local" step="900"><button class="pill" id="cfnow" type="button">Jetzt</button></div><div id="cfhint"></div></div><div class="pbtns"><button id="cfno">Nein</button><button id="cfyes">Ja, buchen</button></div></div></div>
+<div class="dlg" id="uidlg"><div class="box glass"><h2 id="uitit"></h2><p class="meta" id="uiwhen"></p><p id="uinote"></p><p class="meta" id="uikind"></p><div class="btns"><button class="pill primary" id="uiok">Schließen</button></div></div></div>
+<div class="dlg" id="uldlg"><div class="box glass"><h2 id="ultit">WebUntis verbinden</h2>
+  <ol><li>WebUntis im Browser öffnen und anmelden</li><li>Rechts oben auf das Profil, dann „Freigaben“</li><li>Bei „Zugriff über iCal“ auf „Veröffentlichen“ bzw. den iCal-Knopf, dann den Link kopieren</li></ol>
+  <input class="field" id="ulurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….webuntis.com/WebUntis/…">
+  <div class="btns"><button class="pill" id="uloff">Trennen</button><button class="pill" id="ulcancel">Abbrechen</button><button class="pill primary" id="ulsave">Verbinden</button></div></div></div>
 <div class="dlg" id="pindlg"><div class="box glass"><h2>Familien-PIN</h2><p id="pinmsg"></p><input id="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN"><button class="pill primary" id="pinok">Weiter</button></div></div>
 <div class="dlg" id="edlg"><div class="box glass">
   <h2 id="etitle">Neuer Termin</h2>
@@ -834,8 +860,8 @@ const SKEY="haushalt_settings_v1";
 /* ptv 2: seit 16.12.2026 gibt jede Aufgabe 1 Punkt; ältere Punkte-Einstellungen werden dabei verworfen */
 /* Licht-Knöpfe: jeder startet einen iOS-Kurzbefehl (s) mit WiZ-Aktion; in den Einstellungen änderbar */
 const DEF_LIGHTS=[{e:"💡",n:"Alles an",s:"Licht an"},{e:"🌙",n:"Alles aus",s:"Licht aus"},{e:"🛋️",n:"Gemütlich",s:"Licht gemütlich"},{e:"🎬",n:"Film",s:"Licht Film"},{e:"📱",n:"WiZ-App",s:"WiZ"}];
-function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2,lights:Array.isArray(x.lights)?x.lights:DEF_LIGHTS.map(l=>Object.assign({},l))}}
-let SET={people:DEF_PEOPLE,tasks:{},ptv:2,lights:DEF_LIGHTS},SHARED=false,sCheck=true;
+function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2,lights:Array.isArray(x.lights)?x.lights:DEF_LIGHTS.map(l=>Object.assign({},l)),untis:x.untis&&typeof x.untis==="object"?x.untis:{}}}
+let SET={people:DEF_PEOPLE,tasks:{},ptv:2,lights:DEF_LIGHTS,untis:{}},SHARED=false,sCheck=true;
 try{const x=JSON.parse(localStorage.getItem(SKEY)||"null");if(x&&Array.isArray(x.people)&&x.people.length)SET=normSet(x)}catch(e){}
 let PEOPLE=SET.people;
 const active=()=>PEOPLE.filter(p=>!p.off);
@@ -1164,14 +1190,51 @@ function expand(list,from,to){
   return out;
 }
 const rangeQ=(from,to)=>CAL.norep?"&day=gte."+from+"&day=lte."+to:"&or=(and(day.gte."+from+",day.lte."+to+"),and(repeat.not.is.null,day.lte."+to+"))";
+/* ===== WebUntis (Tabelle untis_events, befüllt von der Edge Function „webuntis“, siehe sql/webuntis.sql) =====
+   Pro Person umschaltbar (SET.untis): "exams" = nur Prüfungen, Entfälle und Schultage-Termine (Standard), "all" = ganzer Stundenplan, "off" = aus */
+const UNT={missing:false,st:{}};
+const untMode=p=>(SET.untis||{})[p]||"exams";
+const UICON={exam:"📝 ",cancel:"❌ ",event:"🏫 ",lesson:""};
+function untMap(r){
+  const t=r.kind==="cancel"&&!/entf|ausfall/i.test(r.title)?r.title+" entfällt":r.title;
+  return{id:-r.id,untis:r.kind,title:(UICON[r.kind]||"")+t,day:r.day,start_time:r.start_time,end_time:r.end_time,person_id:r.person_id,note:r.info};
+}
+async function untGet(from,to,lessons){
+  if(UNT.missing)return[];
+  try{
+    const r=await api("untis_events?select=id,person_id,title,day,start_time,end_time,kind,info&day=gte."+from+"&day=lte."+to+(lessons?"":"&kind=neq.lesson")+"&order=day.asc,start_time.asc.nullsfirst&limit=5000");
+    return r.filter(x=>{const m=untMode(x.person_id);return m!=="off"&&(m==="all"||x.kind!=="lesson")}).map(untMap);
+  }catch(e){if(NOTSET(e))UNT.missing=true;return[]}
+}
+/* Gitter: normale Stunden einer Person am Tag zu einem Eintrag „🏫 Schule 08:00–13:15“ zusammenfassen */
+function untGrid(list){
+  const out=[],agg={};
+  list.forEach(e=>{
+    if(e.untis!=="lesson"){out.push(e);return}
+    let a=agg[e.person_id];
+    if(!a){a=agg[e.person_id]={id:-1e9,untis:"agg",title:"🏫 Schule",day:e.day,start_time:e.start_time,end_time:e.end_time,person_id:e.person_id};out.push(a)}
+    if(e.start_time&&(!a.start_time||e.start_time<a.start_time))a.start_time=e.start_time;
+    if((e.end_time||e.start_time)>(a.end_time||""))a.end_time=e.end_time||e.start_time;
+  });
+  out.forEach(a=>{if(a.untis==="agg"&&a.end_time)a.title="🏫 Schule bis "+hm(a.end_time)});
+  return out.sort(calSort);
+}
+function untShow(e){
+  const p=calP(e.person_id);
+  $("uitit").textContent=e.title;
+  $("uiwhen").textContent=dayWord(e.day)+" · "+evTime(e)+" · "+p.n;
+  $("uinote").textContent=e.note||"";
+  $("uikind").textContent={exam:"Prüfung",cancel:"Entfällt",event:"Schultermin",lesson:"Unterricht"}[e.untis]+" · aus WebUntis, wird stündlich aktualisiert";
+  show("uidlg");
+}
 async function calLoad(force){
   if(!PIN||!CAL.month)return;
   const m=CAL.month,from=new Date(m.getFullYear(),m.getMonth()-1,20),to=new Date(m.getFullYear(),m.getMonth()+1,12);
   try{
-    const raw=await evGet(rangeQ(dkey(from),dkey(to))+"&order=day.asc,start_time.asc.nullsfirst&limit=2000");
+    const[raw,ur]=await Promise.all([evGet(rangeQ(dkey(from),dkey(to))+"&order=day.asc,start_time.asc.nullsfirst&limit=2000"),untGet(dkey(from),dkey(to),true)]);
     CAL.missing=false;online(true);
-    const sig=JSON.stringify([dkey(from),raw]);
-    if(force===true||sig!==CAL.sig){CAL.sig=sig;CAL.events=expand(raw,dkey(from),dkey(to));calRender()}
+    const sig=JSON.stringify([dkey(from),raw,ur,SET.untis]);
+    if(force===true||sig!==CAL.sig){CAL.sig=sig;CAL.events=expand(raw,dkey(from),dkey(to)).concat(ur);calRender()}
   }catch(e){
     if(calMissing(e)){CAL.missing=true;CAL.events=[];calRender()}else online(false);
   }
@@ -1180,7 +1243,9 @@ async function calLoad(force){
 async function upLoad(){
   if(!PIN||CAL.missing)return;
   const t=new Date(),to=new Date(t.getFullYear(),t.getMonth(),t.getDate()+60);
-  try{CAL.up=expand(await evGet(rangeQ(dkey(t),dkey(to))+"&order=day.asc,start_time.asc.nullsfirst&limit=200"),dkey(t),dkey(to)).sort(calSort);renderUp();wallRender()}
+  /* WebUntis: in der Leiste nur Prüfungen, Entfälle und Schultermine (bis 21 Tage voraus), nie einzelne Stunden */
+  try{const[raw,ur]=await Promise.all([evGet(rangeQ(dkey(t),dkey(to))+"&order=day.asc,start_time.asc.nullsfirst&limit=200"),untGet(dkey(t),dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()+21)),false)]);
+    CAL.up=expand(raw,dkey(t),dkey(to)).concat(ur).sort(calSort);renderUp();wallRender()}
   catch(e){if(calMissing(e))CAL.missing=true}
 }
 function dayWord(k){const t=new Date(),d=pdate(k),diff=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);return diff===0?"Heute":diff===1?"Morgen":WD[d.getDay()]+" "+d.getDate()+"."}
@@ -1225,16 +1290,16 @@ function calRender(){
   }
   for(let i=0;i<n;i++){
     const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=dkey(d);
-    const list=(byDay[k]||[]).slice().sort(calSort);
+    const list=untGrid((byDay[k]||[]).slice().sort(calSort));
     const b=document.createElement("button");
     b.className="cday"+(!wk&&d.getMonth()!==mo?" out":"")+(k===today?" today":"")+(k===CAL.sel?" sel":"");
-    const chip=e=>'<span class="chip" style="background:'+calP(e.person_id).c+'">'+(e.start_time?'<b>'+hm(e.start_time)+'</b> ':"")+esc(e.title)+'</span>';
+    const chip=e=>'<span class="chip'+(e.untis?" un "+e.untis:"")+'" style="background:'+calP(e.person_id).c+'">'+(e.start_time?'<b>'+hm(e.start_time)+'</b> ':"")+esc(e.title)+'</span>';
     if(wk)b.innerHTML='<span class="wh"><span class="wdl">'+WD[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></span><span class="cwev">'+(list.length?list.map(chip).join(""):'<span class="cmore">–</span>')+'</span>';
     else b.innerHTML='<span class="dn">'+d.getDate()+'</span>'+list.slice(0,3).map(chip).join("")+(list.length>3?'<span class="cmore">+'+(list.length-3)+' mehr</span>':"");
     b.onclick=ev=>{
       /* Wochenansicht: Tipp auf einen Termin öffnet ihn direkt */
       const c=wk&&ev.target.closest(".chip");
-      if(c){const i=[...b.querySelectorAll(".chip")].indexOf(c);if(list[i]){CAL.sel=k;calRender();calOpenEdit(list[i]);return}}
+      if(c){const i=[...b.querySelectorAll(".chip")].indexOf(c);if(list[i]){CAL.sel=k;calRender();if(list[i].untis!=="agg")calOpenEdit(list[i]);return}}
       if(CAL.sel===k&&(wk||d.getMonth()===mo)){calOpenEdit(null,k);return}
       CAL.sel=k;
       if(d.getMonth()!==mo){CAL.month=new Date(d.getFullYear(),d.getMonth(),1);calLoad(true)}
@@ -1249,7 +1314,8 @@ function calRender(){
   const ul=$("cdaylist");ul.innerHTML="";
   day.forEach(e=>{
     const p=calP(e.person_id),li=document.createElement("li");
-    li.innerHTML='<span class="bar2" style="background:'+p.c+'"></span><div><div class="tm">'+evTime(e)+' · '+esc(p.n)+(e.repeat?" · 🔁 "+(RLAB[e.repeat]||""):"")+'</div><div class="ti">'+esc(e.title)+'</div>'+(e.note?'<div class="nt">'+esc(e.note)+'</div>':"")+'</div>';
+    if(e.untis)li.className="un "+e.untis;
+    li.innerHTML='<span class="bar2" style="background:'+p.c+'"></span><div><div class="tm">'+evTime(e)+' · '+esc(p.n)+(e.repeat?" · 🔁 "+(RLAB[e.repeat]||""):"")+(e.untis?" · WebUntis":"")+'</div><div class="ti">'+esc(e.title)+'</div>'+(e.note?'<div class="nt">'+esc(e.note)+'</div>':"")+'</div>';
     li.onclick=()=>calOpenEdit(e);
     ul.appendChild(li);
   });
@@ -1275,6 +1341,7 @@ function calRep(){const r=!!$("erep").value;$("euntilw").style.visibility=r?"vis
 $("erep").onchange=calRep;
 function calAllDay(){$("etimes").style.display=$("eall").checked?"none":"flex"}
 function calOpenEdit(e,day){
+  if(e&&e.untis){untShow(e);return}
   if(CAL.missing){toast("Kalender ist noch nicht eingerichtet");return}
   CAL.edit=e||null;
   $("etitle").textContent=e?(e.repeat?"Serie bearbeiten":"Termin bearbeiten"):"Neuer Termin";
@@ -1394,8 +1461,58 @@ function renderSettings(){
     const l=document.createElement("span");l.className="pl";l.textContent="Punkte";
     r.append(e,n,pt,l);tl.appendChild(r);
   });
-  renderLightRows();
+  renderLightRows();renderUntisRows();untStatus();
 }
+/* WebUntis: Anzeige pro Person (in den Einstellungen, gilt für alle Geräte) und Link (sofort, nur in der Datenbank) */
+function renderUntisRows(){
+  const ul=$("sulist");if(!ul)return;ul.innerHTML="";
+  draft.untis=draft.untis||{};
+  draft.people.filter(p=>!p.off).forEach(p=>{
+    const st=UNT.st[p.id],r=document.createElement("div");r.className="urow";
+    const n=document.createElement("div");n.className="un2";
+    n.style.setProperty("--pc",p.c);n.innerHTML='<span>'+esc(p.n||"…")+'</span><small'+(st&&st.last_error?' class="err"':"")+'>'+(!st?"nicht verbunden":st.last_error?"⚠ "+esc(st.last_error):st.last_sync?"✓ "+st.n_exam+" Prüfungen, "+st.n_cancel+" Entfälle":"✓ verbunden, wird gleich geladen")+'</small>';
+    const sel=document.createElement("select");sel.setAttribute("aria-label","Anzeige für "+p.n);
+    [["exams","Nur Prüfungen"],["all","Alle Stunden"],["off","Ausblenden"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});
+    sel.value=draft.untis[p.id]||"exams";sel.disabled=!st;
+    sel.onchange=()=>{if(sel.value==="exams")delete draft.untis[p.id];else draft.untis[p.id]=sel.value};
+    const b=document.createElement("button");b.className="pill";b.textContent=st?"Link":"Verbinden";
+    b.onclick=()=>untLink(p,!!st);
+    if(st)r.append(n,sel,b);else{r.append(n,b);r.classList.add("no")}
+    ul.appendChild(r);
+  });
+}
+async function untStatus(){
+  if(UNT.stMissing)return;
+  try{const r=await api("rpc/untis_status",{method:"POST",body:"{}"});UNT.st={};(r||[]).forEach(x=>UNT.st[x.person_id]=x);if(draft)renderUntisRows()}
+  catch(e){if(NOTSET(e)){UNT.stMissing=true;const ul=$("sulist");if(ul)ul.innerHTML='<p class="uhelp">⚠ Noch nicht eingerichtet (sql/webuntis.sql in Supabase ausführen).</p>'}}
+}
+let ulP=null;
+function untLink(p,has){
+  ulP=p;$("ultit").textContent="WebUntis für "+p.n;$("ulurl").value="";
+  $("ulurl").placeholder=has?"Neuer Link (der alte bleibt geheim)":"https://….webuntis.com/WebUntis/…";
+  $("uloff").style.display=has?"":"none";$("ulsave").textContent=has?"Ersetzen":"Verbinden";
+  show("uldlg");setTimeout(()=>$("ulurl").focus(),50);
+}
+async function untSync(pid){
+  try{const r=await fetch(SB+"/functions/v1/webuntis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({person:pid})});return await r.json()}catch(e){return null}
+}
+async function untSave(url){
+  const p=ulP;if(!p)return;
+  if(url&&!/^(https|webcals?):\/\/[^\/]*(webuntis\.com|untis\.at|untis\.com)(:\d+)?\//i.test(url)){toast("Das ist kein WebUntis-Link");return}
+  hide("uldlg");
+  try{await rpc("set_untis_feed",{p_person:p.id,p_url:url})}catch(e){if(/WebUntis/.test(e.message))toast("Das ist kein WebUntis-Link");return}
+  UNT.missing=false;
+  if(!url){toast("WebUntis getrennt");await untStatus();CAL.sig="";upLoad();return}
+  toast("Stundenplan wird geladen …");
+  const r=await untSync(p.id),x=r&&r[p.id];
+  toast(!x?"Gespeichert, wird in der nächsten Stunde geladen":x.fehler?"⚠ "+x.fehler:"✓ "+x.n_exam+" Prüfungen, "+x.n_cancel+" Entfälle, "+x.n_total+" Einträge");
+  await untStatus();CAL.sig="";upLoad();
+}
+$("ulsave").onclick=()=>{const v=$("ulurl").value.trim();if(!v){toast("Bitte den Link einfügen");return}untSave(v)};
+$("ulurl").onkeydown=e=>{if(e.key==="Enter")$("ulsave").click()};
+$("uloff").onclick=()=>{const p=ulP;hide("uldlg");ask("WebUntis trennen?","Die Schultermine von "+(p&&p.n)+" verschwinden aus dem Kalender.","Ja, trennen",()=>{ulP=p;untSave("")})};
+$("ulcancel").onclick=()=>hide("uldlg");
+$("uiok").onclick=()=>hide("uidlg");
 function renderLightRows(){
   const ll=$("sllist");ll.innerHTML="";
   draft.lights=draft.lights||[];
@@ -1433,7 +1550,7 @@ $("ssave").onclick=async()=>{
   d.people=d.people.filter(p=>!p.off||entries.some(e=>e.p===p.id));
   d.lights=(d.lights||[]).map(l=>({e:l.e||"💡",n:(l.n||"").trim(),s:(l.s||"").trim()})).filter(l=>l.s).map(l=>(l.n||(l.n=l.s),l));
   if(SHARED){try{await rpc("save_settings",{p_data:d})}catch(e){return}}
-  applySettings(d);draft=null;buildButtons();goHome();
+  applySettings(d);draft=null;buildButtons();goHome();CAL.sig="";upLoad();
   toast(SHARED?"Einstellungen gespeichert":"Gespeichert (nur dieses Gerät)");
 };
 
