@@ -216,8 +216,10 @@ select option{color:#000}
 #uidlg .meta{color:var(--muted);font-size:16px;font-weight:600;margin:0}
 #uidlg #uinote{white-space:pre-line;font-size:17px;margin:0}
 #uidlg #uinote:empty{display:none}
-.urow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.urow .un2{font-size:19px;font-weight:700;flex:1 1 90px;min-width:0;display:flex;flex-direction:column}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}
+.urow .un2{font-size:19px;font-weight:700;min-width:0;display:flex;flex-direction:column;border-left:5px solid var(--pc);padding-left:10px}
+@media (max-width:560px){.urow{grid-template-columns:minmax(0,1fr) auto}.urow .un2{grid-column:1/-1}.urow select{width:100%;padding:0 34px 0 14px;background-position:right 12px center}}
+.urow.no{grid-template-columns:minmax(0,1fr) auto}.urow.no .un2{grid-column:auto}
 .urow .un2 small{font-size:13px;font-weight:600;color:var(--muted)}
 .urow .un2 small.err{color:#ff8a80}
 .urow select{min-height:48px;font-size:16px;padding:0 40px 0 16px;text-transform:none;letter-spacing:0}
@@ -781,7 +783,7 @@ textarea.field{resize:vertical}
     <div class="scol">
     <div class="panel glass"><p class="hint">Aufgaben · Symbol, Name, Punkte</p><div class="srows" id="stlist"></div></div>
     <div class="panel glass"><p class="hint">WebUntis · Stundenplan im Kalender</p><div class="srows" id="sulist"></div>
-      <p class="uhelp">Der WebUntis-Link bleibt geheim in der Datenbank. Der Kalender wird jede Stunde abgeglichen.</p></div>
+      <p class="uhelp">„Nur Prüfungen“ zeigt Prüfungen, entfallene Stunden und Schultermine. Der WebUntis-Link bleibt geheim in der Datenbank, abgeglichen wird jede Stunde.</p></div>
     </div>
     <div class="panel glass" id="sdev"><p class="hint">Dieses Gerät · wird sofort gespeichert</p>
       <div class="dgrid">
@@ -1214,6 +1216,7 @@ function untGrid(list){
     if(e.start_time&&(!a.start_time||e.start_time<a.start_time))a.start_time=e.start_time;
     if((e.end_time||e.start_time)>(a.end_time||""))a.end_time=e.end_time||e.start_time;
   });
+  out.forEach(a=>{if(a.untis==="agg"&&a.end_time)a.title="🏫 Schule bis "+hm(a.end_time)});
   return out.sort(calSort);
 }
 function untShow(e){
@@ -1467,14 +1470,15 @@ function renderUntisRows(){
   draft.people.filter(p=>!p.off).forEach(p=>{
     const st=UNT.st[p.id],r=document.createElement("div");r.className="urow";
     const n=document.createElement("div");n.className="un2";
-    n.innerHTML=dot(p)+esc(p.n||"…")+'<small'+(st&&st.last_error?' class="err"':"")+'>'+(!st?"nicht verbunden":st.last_error?"⚠ "+esc(st.last_error):st.last_sync?"✓ "+st.n_exam+" Prüfungen, "+st.n_cancel+" Entfälle":"✓ verbunden, wird gleich geladen")+'</small>';
+    n.style.setProperty("--pc",p.c);n.innerHTML='<span>'+esc(p.n||"…")+'</span><small'+(st&&st.last_error?' class="err"':"")+'>'+(!st?"nicht verbunden":st.last_error?"⚠ "+esc(st.last_error):st.last_sync?"✓ "+st.n_exam+" Prüfungen, "+st.n_cancel+" Entfälle":"✓ verbunden, wird gleich geladen")+'</small>';
     const sel=document.createElement("select");sel.setAttribute("aria-label","Anzeige für "+p.n);
-    [["exams","Prüfungen & Entfälle"],["all","Ganzer Stundenplan"],["off","Nicht anzeigen"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});
+    [["exams","Nur Prüfungen"],["all","Alle Stunden"],["off","Ausblenden"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});
     sel.value=draft.untis[p.id]||"exams";sel.disabled=!st;
     sel.onchange=()=>{if(sel.value==="exams")delete draft.untis[p.id];else draft.untis[p.id]=sel.value};
     const b=document.createElement("button");b.className="pill";b.textContent=st?"Link":"Verbinden";
     b.onclick=()=>untLink(p,!!st);
-    r.append(n,sel,b);ul.appendChild(r);
+    if(st)r.append(n,sel,b);else{r.append(n,b);r.classList.add("no")}
+    ul.appendChild(r);
   });
 }
 async function untStatus(){
