@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.12">
+<meta name="app-version" content="2026-12-16.13">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -481,6 +481,10 @@ textarea.field{resize:vertical}
   #mnav{gap:6px}
   #mnav .pill{padding:0 14px;min-height:46px;font-size:16px}
   #fgrid,.dgrid{grid-template-columns:1fr}
+  #fgrid{flex:none}
+  #fgrid .panel{min-height:0;overflow:visible}
+  #fgp{justify-content:flex-start}
+  #fgp .fh{margin-top:14px}
   #flogp{flex:none;overflow:visible}
   #shopwrap .panel{flex:none;overflow:visible}
   .wrapc{flex:none}
@@ -892,10 +896,13 @@ function ask(title,sub,yes,fn,when){pending=fn;$("cfwhen").classList.toggle("on"
 function confirmYes(){const f=pending;pending=null;hide("cfdlg");if(f)f()}
 function cancelAsk(){pending=null;hide("cfdlg")}
 $("cfyes").onclick=confirmYes;$("cfno").onclick=cancelAsk;$("cfclose").onclick=cancelAsk;
+/* gleicher Eintrag (Aufgabe, Person, gleiche Viertelstunde) nicht doppelt buchen, z. B. bei Doppel-Tipp */
+const dupe=(tid,pid,ts)=>entries.some(e=>e.t===tid&&e.p===pid&&Math.abs(new Date(e.ts)-ts)<9e5);
 function add(pid){
   const p=person(pid),t=task(cur);
   ask("Eintragen?",p.n+" — "+t.n+" (+"+ptl(t.pt)+")","Ja, buchen",()=>{
     const ts=pickedTs(),back=Date.now()-ts>36e5;
+    if(dupe(cur,pid,ts)){toast("Ist schon eingetragen");return}
     rpc("add_entry",{p_task:cur,p_person:pid,p_ts:ts.toISOString()}).then(()=>{toast(p.n+" eingetragen · +"+ptl(t.pt)+(back?" ("+fmt(ts)+")":""));return refresh(true)}).then(()=>{fillMonths();$("month").value=mkey(ts);renderDetail(true)}).catch(()=>{});
   },true);
 }
@@ -1580,7 +1587,7 @@ function friRender(){
 }
 function friButtons(){
   personButtons($("fgb"),p=>{const t=task("gassi");ask("Gassi eintragen?",p.n+" war mit Frieda draußen","Ja, eintragen",()=>{
-    const ts=pickedTs();rpc("add_entry",{p_task:"gassi",p_person:p.id,p_ts:ts.toISOString()}).then(()=>{toast("Gassi eingetragen");return refresh(true)}).then(friRender).catch(()=>{});
+    const ts=pickedTs();if(dupe("gassi",p.id,ts)){toast("Ist schon eingetragen");return}rpc("add_entry",{p_task:"gassi",p_person:p.id,p_ts:ts.toISOString()}).then(()=>{toast("Gassi eingetragen");return refresh(true)}).then(friRender).catch(()=>{});
   },true)});
 }
 $("fribtn").onclick=()=>{go("frieda");friButtons();friRender()};
