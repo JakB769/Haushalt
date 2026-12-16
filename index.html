@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.28">
+<meta name="app-version" content="2026-12-17.1">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -217,12 +217,44 @@ select option{color:#000}
   background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,transparent),color-mix(in srgb,var(--pc) 18%,rgba(20,24,30,.6)));box-shadow:var(--shine),var(--drop);
   color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);padding:20px 10px;min-height:0;transition:transform .15s}
 .upk:active{transform:scale(.97)}
+.upw{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.upw .upk{flex:1;width:100%}
+.upw .umb{min-height:48px;justify-content:center;font-size:16px;font-weight:700}
+/* Countdown bis zu den nächsten Tests */
+.ucd{display:flex;flex-direction:column;gap:6px;width:100%;padding:0 6px}
+.ucd span{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,191,46,.55);border-radius:12px;padding:6px 10px;font-size:15px;font-weight:700;text-shadow:none}
+.ucd span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ucd span em{font-style:normal;color:#ffcf5a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ucd span.soon em{color:#ff6b6b}
+#ucdbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#ucdbar:empty{display:none}
+#ucdbar span{flex:1 0 auto;max-width:34%;display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,191,46,.16);border:1px solid rgba(255,191,46,.6);border-radius:12px;padding:6px 12px;font-size:15px;font-weight:700;cursor:pointer}
+#ucdbar span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#ucdbar span em{font-style:normal;color:#ffcf5a;white-space:nowrap}
+#ucdbar span.soon em{color:#ff6b6b}
+/* Ferien: ganze Spalte mit passendem Symbol */
+.uhol{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:6px 2px;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 38%,transparent),color-mix(in srgb,var(--hc) 14%,transparent));border:1px solid color-mix(in srgb,var(--hc) 60%,transparent)}
+.uhol .hi{font-size:40px;line-height:1}
+.uhol .hn{font-size:13px;font-weight:700;color:#fff;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual;max-width:100%}
+.ub.manual{outline:2px dashed rgba(255,255,255,.55);outline-offset:-3px}
+#umdlg .box{max-height:92vh;overflow:auto;gap:12px}
+#umdlg label{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;flex-direction:column;gap:6px}
+#umdlg input{font-size:19px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none;font-family:inherit;color-scheme:dark;text-transform:none;letter-spacing:0}
+#umdlg .two{display:flex;gap:12px}#umdlg .two label{flex:1;min-width:0}
+#umdlg .seg button{flex:1;min-height:44px;border-radius:999px;font-size:16px;font-weight:700;color:var(--muted)}
+#umdlg .seg button.on{background:rgba(255,255,255,.2);color:#fff}
+#umdlg h3{margin:6px 0 0;font-size:15px;color:var(--muted)}
+#umdlg h3:has(+ul:empty){display:none}
+#umlist li{display:flex;align-items:center;gap:10px}
+#umlist li div{flex:1;min-width:0}
+#uidel{display:none}#uidlg.man #uidel{display:inline-flex}
 .upk .av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:800;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55)}
 .upk b{font-size:34px;font-weight:800}
 .upk small{font-size:15px;font-weight:600;opacity:.85;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .upk.off{filter:saturate(.35);opacity:.75}
 /* Stundenplan fährt von unten als Vollbild hoch */
-#usheet{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;gap:10px;
+#usheet{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:10px;
   padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   background:linear-gradient(180deg,#232932,#171a20 60%);box-shadow:0 -10px 40px rgba(0,0,0,.5);
   transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);visibility:hidden}
@@ -245,7 +277,9 @@ select option{color:#000}
 .ub.cancel{background:rgba(214,48,49,.55);border-left-color:#ff4d4f}
 .ub.cancel .un3{text-decoration:line-through;opacity:.9}
 .ub.cancel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to bottom right,transparent calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% - 1.5px),rgba(255,255,255,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px));pointer-events:none}
-.ub.exam{background:rgba(255,191,46,.3);border-left-color:#ffbf2e;box-shadow:inset 0 0 0 2px rgba(255,191,46,.7)}
+.ub.exam{background:repeating-linear-gradient(135deg,rgba(255,191,46,.42) 0 10px,rgba(255,191,46,.3) 10px 20px);border-left-color:#ffbf2e;box-shadow:inset 0 0 0 2px #ffbf2e,0 0 14px rgba(255,191,46,.45);flex-direction:column;gap:2px}
+.ub.exam .un3{color:#fff}
+.ub.exam .utag{font-size:10px;font-weight:800;letter-spacing:.8px;color:#1b1f25;background:#ffbf2e;border-radius:4px;padding:0 4px;align-self:flex-start}
 .ue{font-size:12px;font-weight:700;border-radius:8px;padding:4px 6px;background:rgba(155,140,255,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tile .ti .uico{width:72%;height:72%}
 .uday{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -263,7 +297,11 @@ select option{color:#000}
 #umsg{margin:0;color:var(--muted);font-size:15px;text-align:center}
 #umsg:empty{display:none}
 @media (max-width:760px){
-  #upick{gap:10px}.upk .av{width:72px;height:72px;font-size:34px}.upk b{font-size:26px}.upk small{font-size:13px}
+  #upick{gap:10px}.upk .av{width:64px;height:64px;font-size:30px}.upk b{font-size:24px}.upk small{font-size:13px}
+  .ucd{padding:0}.ucd span{flex-direction:column;align-items:flex-start;gap:0;font-size:13px;padding:5px 8px;width:100%}.ucd span i{max-width:100%}
+  .upw .umb{font-size:14px;padding:0 8px}
+  #ucdbar span{max-width:none;flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;gap:0;font-size:12px;padding:4px 8px}
+  .uhol .hi{font-size:26px}.uhol .hn{font-size:10px}
   #usheet{overflow-y:auto;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
   #unav{gap:6px}#unav .mt{font-size:16px;white-space:nowrap}#unav .pill{min-height:44px;padding:0 12px}
   #ugrid{flex:none;overflow:visible;column-gap:3px}
@@ -704,6 +742,7 @@ textarea.field{resize:vertical}
   <div id="usheet" aria-hidden="true">
     <div id="ugrab"><span></span></div>
     <div id="unav"><button class="pill" id="uclose" aria-label="Schließen">✕</button><button class="pill" id="uprev" aria-label="Vorige Woche">‹</button><div class="mt" id="umt"></div><button class="pill" id="utoday">Heute</button><button class="pill" id="unext" aria-label="Nächste Woche">›</button></div>
+    <div id="ucdbar"></div>
     <div id="ugrid"></div>
     <p id="umsg"></p>
   </div>
@@ -898,7 +937,16 @@ textarea.field{resize:vertical}
 <div class="dlg" id="dlg"><div class="box glass"><h2>Neue Aufgabe</h2><div class="srow"><button class="emo" id="ne" aria-label="Symbol wählen">📝</button><input id="nn" maxlength="30" placeholder="z. B. Wäsche aufhängen" style="flex:1;min-width:0"></div><div class="btns"><button class="pill" id="nc">Abbrechen</button><button class="pill primary" id="ny">Hinzufügen</button></div></div></div>
 <div class="dlg" id="adlg"><div class="box glass"><div class="hd"><h2 id="atitle">Alle Einträge</h2><button class="pill" id="ax">Schließen</button></div><ul class="list" id="alist"></ul></div></div>
 <div class="dlg" id="cfdlg"><div class="box glass"><button id="cfclose" aria-label="Schließen">&times;</button><h2 id="cftitle"></h2><p id="cfsub"></p><div id="cfwhen"><label for="cfts">Wann erledigt?</label><div class="wrow"><input id="cfts" type="datetime-local" step="900"><button class="pill" id="cfnow" type="button">Jetzt</button></div><div id="cfhint"></div></div><div class="pbtns"><button id="cfno">Nein</button><button id="cfyes">Ja, buchen</button></div></div></div>
-<div class="dlg" id="uidlg"><div class="box glass"><h2 id="uitit"></h2><p class="meta" id="uiwhen"></p><p id="uinote"></p><p class="meta" id="uikind"></p><div class="btns"><button class="pill primary" id="uiok">Schließen</button></div></div></div>
+<div class="dlg" id="uidlg"><div class="box glass"><h2 id="uitit"></h2><p class="meta" id="uiwhen"></p><p id="uinote"></p><p class="meta" id="uikind"></p><div class="btns"><button class="pill warn" id="uidel">🗑️ Löschen</button><button class="pill primary" id="uiok">Schließen</button></div></div></div>
+<div class="dlg" id="umdlg"><div class="box glass">
+  <h2 id="umtit">Selbst eintragen</h2>
+  <div class="seg" id="umkind"><button data-k="exam" class="on">📝 Test</button><button data-k="cancel">✕ Entfall</button><button data-k="event">📌 Termin</button></div>
+  <label><span id="umwl">Fach</span><input id="umname" maxlength="60" placeholder="z. B. Mathe, AM"></label>
+  <div class="two"><label>Datum<input id="umday" type="date"></label><label class="sw">Ganzer Tag<input type="checkbox" id="umall" class="swi" role="switch"></label></div>
+  <div class="two" id="umtimes"><label>Von<input id="umstart" type="time" step="300"></label><label>Bis<input id="umend" type="time" step="300"></label></div>
+  <div class="btns"><button class="pill" id="umcancel">Abbrechen</button><button class="pill primary" id="umsave">Eintragen</button></div>
+  <h3 id="umlh">Selbst eingetragen</h3><ul class="list" id="umlist"></ul>
+</div></div>
 <div class="dlg" id="uldlg"><div class="box glass"><h2 id="ultit">WebUntis verbinden</h2>
   <ol><li>WebUntis im Browser öffnen, Profil → „Freigaben“</li><li>Bei „Zugriff über Untis Mobile“ auf „Anzeigen“</li><li>Server, Schule, Benutzer und Schlüssel hier abschreiben</li></ol>
   <div class="ulg"><label>Server<input class="field" id="ulsrv" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="graphische.webuntis.com"></label>
@@ -952,8 +1000,8 @@ const SKEY="haushalt_settings_v1";
 /* ptv 2: seit 16.12.2026 gibt jede Aufgabe 1 Punkt; ältere Punkte-Einstellungen werden dabei verworfen */
 /* Licht-Knöpfe: jeder startet einen iOS-Kurzbefehl (s) mit WiZ-Aktion; in den Einstellungen änderbar */
 const DEF_LIGHTS=[{e:"💡",n:"Alles an",s:"Licht an"},{e:"🌙",n:"Alles aus",s:"Licht aus"},{e:"🛋️",n:"Gemütlich",s:"Licht gemütlich"},{e:"🎬",n:"Film",s:"Licht Film"},{e:"📱",n:"WiZ-App",s:"WiZ"}];
-function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2,lights:Array.isArray(x.lights)?x.lights:DEF_LIGHTS.map(l=>Object.assign({},l)),untis:x.untis&&typeof x.untis==="object"?x.untis:{}}}
-let SET={people:DEF_PEOPLE,tasks:{},ptv:2,lights:DEF_LIGHTS,untis:{}},SHARED=false,sCheck=true;
+function normSet(x){const t={};for(const k in x.tasks||{}){t[k]=Object.assign({},x.tasks[k]);if(x.ptv!==2)delete t[k].pt}return{people:x.people,tasks:t,ptv:2,lights:Array.isArray(x.lights)?x.lights:DEF_LIGHTS.map(l=>Object.assign({},l)),untis:x.untis&&typeof x.untis==="object"?x.untis:{},uman:Array.isArray(x.uman)?x.uman:[]}}
+let SET={people:DEF_PEOPLE,tasks:{},ptv:2,lights:DEF_LIGHTS,untis:{},uman:[]},SHARED=false,sCheck=true;
 try{const x=JSON.parse(localStorage.getItem(SKEY)||"null");if(x&&Array.isArray(x.people)&&x.people.length)SET=normSet(x)}catch(e){}
 let PEOPLE=SET.people;
 const active=()=>PEOPLE.filter(p=>!p.off);
@@ -1289,7 +1337,7 @@ const untMode=p=>(SET.untis||{})[p]||"exams";
 const UICON={exam:"📝 ",cancel:"❌ ",event:"🏫 ",lesson:""};
 function untMap(r){
   const t=r.kind==="cancel"&&!/entf|ausfall/i.test(r.title)?r.title+" entfällt":r.title;
-  return{id:-r.id,untis:r.kind,title:(UICON[r.kind]||"")+t,day:r.day,start_time:r.start_time,end_time:r.end_time,person_id:r.person_id,note:r.info};
+  return{id:-r.id,untis:r.kind,title:(UICON[r.kind]||"")+t,day:r.day,start_time:r.start_time,end_time:r.end_time,person_id:r.person_id,note:r.info,mid:r.mid||r.mref};
 }
 async function untGet(from,to,lessons){
   if(UNT.missing)return[];
@@ -1316,7 +1364,9 @@ function untShow(e){
   $("uitit").textContent=e.title;
   $("uiwhen").textContent=dayWord(e.day)+" · "+evTime(e)+" · "+p.n;
   $("uinote").textContent=(e.note||"").split("\n").filter(l=>!l.startsWith("🏷 ")).join("\n");
-  $("uikind").textContent={exam:"Prüfung",cancel:"Entfällt",event:"Schultermin",lesson:"Unterricht"}[e.untis]+" · aus WebUntis, wird stündlich aktualisiert";
+  UV.del=e.mid||null;$("uidlg").classList.toggle("man",!!e.mid);
+  $("uikind").textContent=({exam:"Prüfung",cancel:"Entfällt",event:"Schultermin",lesson:"Unterricht"}[e.untis]||"")+(e.mid?" · selbst eingetragen":" · aus WebUntis, wird stündlich aktualisiert");
+  if(e.mid&&e.untis!=="cancel"&&$("uinote").textContent==="✍ selbst eingetragen")$("uinote").textContent="";
   show("uidlg");
 }
 /* ===== Stundenplan-Ansicht: ganze Woche einer Person aus untis_events, unabhängig von der Kalender-Einstellung ===== */
@@ -1339,18 +1389,32 @@ function untTile(){
 }
 async function untOpen(){
   if(!Object.keys(UNT.st).length)await untStatus();
-  $("usheet").classList.remove("open");$("usheet").setAttribute("aria-hidden","true");
-  go("untis");untPickRender();
-  try{const r=await api("untis_events?select=person_id,title,day&kind=eq.exam&day=gte."+dkey(new Date())+"&order=day.asc&limit=30");UV.nx={};r.forEach(x=>{if(!UV.nx[x.person_id])UV.nx[x.person_id]=x});untPickRender()}catch(e){}
+  untClose();go("untis");untPickRender();
+  try{const r=await api("untis_events?select=id,person_id,title,day,start_time,end_time,kind,info&kind=eq.exam&day=gte."+dkey(new Date())+"&order=day.asc,start_time.asc&limit=60");UV.ex=r;untPickRender()}catch(e){}
 }
-/* Auswahl-Ebene: eine große Fläche pro Person, nebeneinander */
+/* ---- selbst eingetragene Tests, Entfälle und Termine (SET.uman, mit den Einstellungen geteilt) ---- */
+function untManual(who){
+  return (SET.uman||[]).filter(m=>!who||m.p===who).map(m=>({id:"m"+m.id,mid:m.id,manual:true,person_id:m.p,title:m.k==="exam"?"Test · "+m.t:m.t,day:m.d,start_time:m.a?m.a+":00":null,end_time:m.b?m.b+":00":null,kind:m.k,info:(m.k==="exam"&&m.t.length<=8?"🏷 "+m.t+"\n":"")+"✍ selbst eingetragen"}));
+}
+/* nächste Tests einer Person: WebUntis + selbst eingetragen, ab heute */
+function untNextExams(who,n){
+  const today=dkey(new Date()),seen=new Set();
+  return (UV.ex||[]).filter(r=>r.person_id===who).concat(untManual(who).filter(r=>r.kind==="exam"))
+    .filter(r=>r.day>=today).sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:(x.start_time||"")<(y.start_time||"")?-1:1)
+    .filter(r=>{const k=r.day+"|"+untShortOf(r);if(seen.has(k))return false;seen.add(k);return true}).slice(0,n);
+}
+function untDays(k){const t=new Date(),d=pdate(k);return Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)}
+function untCdTxt(k){const n=untDays(k);return n<=0?"heute":n===1?"morgen":"in "+n+" Tagen"}
+function untExName(r){const t=r.title.replace(/^📝 /,"").replace(/^(Test|Schularbeit|Prüfung) · /,"");const sh=untShortOf(r);return sh&&sh.length<=8?sh:t}
 function untPickRender(){
   const el=$("upick");el.innerHTML="";
   untPeople().forEach(p=>{
-    const b=document.createElement("button"),st=UNT.st[p.id],x=(UV.nx||{})[p.id];
-    b.className="upk"+(st?"":" off");b.style.setProperty("--pc",p.c);
-    b.innerHTML='<span class="av">'+esc((p.n||"?")[0])+'</span><b>'+esc(p.n)+'</b><small>'+(!st?"Noch nicht verbunden":x?"📝 "+esc(x.title.replace(/^📝 /,""))+"<br>"+dayWord(x.day):"Stundenplan")+'</small>';
-    b.onclick=()=>untPick(p.id);el.appendChild(b);
+    const w=document.createElement("div"),b=document.createElement("button"),m=document.createElement("button"),st=UNT.st[p.id],nx=untNextExams(p.id,3);
+    w.className="upw";b.className="upk"+(st||nx.length?"":" off");b.style.setProperty("--pc",p.c);
+    b.innerHTML='<span class="av">'+esc((p.n||"?")[0])+'</span><b>'+esc(p.n)+'</b>'+(nx.length?'<span class="ucd">'+nx.map(r=>'<span'+(untDays(r.day)<=3?' class="soon"':'')+'><i>📝 '+esc(untExName(r))+'</i><em>'+untCdTxt(r.day)+'</em></span>').join("")+'</span>':'<small>'+(!st?"Noch nicht verbunden":"Keine Tests eingetragen")+'</small>');
+    b.onclick=()=>untPick(p.id);
+    m.className="pill umb";m.textContent="⚙ Selbst eintragen";m.onclick=()=>untManOpen(p.id);
+    w.append(b,m);el.appendChild(w);
   });
 }
 function untPick(id){
@@ -1367,10 +1431,36 @@ async function untLoad(){
   try{
     const r=await api("untis_events?select=id,person_id,title,day,start_time,end_time,kind,info&person_id=eq."+encodeURIComponent(who)+"&day=gte."+from+"&day=lte."+to+"&order=day.asc,start_time.asc.nullsfirst&limit=1000");
     if(who!==UV.who)return;
-    const sig=JSON.stringify(r);if(sig===UV.sig)return;UV.sig=sig;UV.rows=r;UV.err="";
-  }catch(e){UV.rows=[];UV.err=NOTSET(e)?"WebUntis ist noch nicht eingerichtet.":"Keine Verbindung."}
+    const sig=JSON.stringify([r,SET.uman]);if(sig===UV.sig)return;UV.sig=sig;UV.rows=untMerge(r,untManual(who).filter(m=>m.day>=from&&m.day<=to));UV.err="";
+  }catch(e){UV.rows=untMerge([],untManual(who));UV.err=NOTSET(e)?"WebUntis ist noch nicht eingerichtet.":"Keine Verbindung."}
   untRender();
 }
+/* selbst eingetragener Entfall streicht die Stunden in dieser Zeit (ganzer Tag: alle) */
+function untMerge(rows,man){
+  const out=rows.map(r=>Object.assign({},r));
+  man.forEach(m=>{
+    if(m.kind==="cancel"){
+      const hit=out.filter(r=>r.day===m.day&&r.kind==="lesson"&&(!m.start_time||(r.start_time<(m.end_time||m.start_time)&&(r.end_time||r.start_time)>m.start_time)));
+      if(hit.length){hit.forEach(r=>{r.kind="cancel";r.info=(r.info?r.info+"\n":"")+"✍ Entfall selbst eingetragen";r.mref=m.mid});return}
+    }
+    out.push(m);
+  });
+  return out;
+}
+/* Ferien-Symbol und Farbe je nach Art */
+function untHoliday(t){
+  t=String(t||"").toLowerCase();
+  if(/weihnacht|christ/.test(t))return["🎄","#2fa35c"];
+  if(/semester|energie|winter/.test(t))return["⛷️","#5fb6ff"];
+  if(/oster/.test(t))return["🐰","#d58cf0"];
+  if(/pfingst/.test(t))return["🕊️","#8fd3ff"];
+  if(/sommer/.test(t))return["🏖️","#ffbf2e"];
+  if(/herbst|allerheilig|allerseel/.test(t))return["🍂","#e3783b"];
+  if(/national/.test(t))return["🇦🇹","#e04848"];
+  if(/maria|himmelfahrt|fronleich|feiertag/.test(t))return["⛪","#9b8cff"];
+  return["🎉","#1cc8c8"];
+}
+const untIsHol=r=>r.kind==="event"&&!r.start_time&&(/^🌴/.test(r.info||"")||/^🏖 /.test(r.title));
 function untRender(){
   if(!UV.wk)return;
   const ps=untPeople(),s=UV.wk,e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+4);
@@ -1385,6 +1475,8 @@ function untRender(){
   const per=[];
   single.map(r=>[hm(r.start_time),hm(r.end_time)]).sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:x[1]<y[1]?-1:1)
     .forEach(([a,b])=>{const l=per[per.length-1];if(l&&a<l[1]){return}if(!l||l[0]!==a)per.push([a,b])});
+  if(per.length>3){try{localStorage.setItem("haushalt_untis_per",JSON.stringify(per))}catch(e){}}
+  else if(UV.rows.some(untIsHol)){try{const c=JSON.parse(localStorage.getItem("haushalt_untis_per")||"[]");if(c.length>per.length){per.length=0;c.forEach(x=>per.push(x))}}catch(e){}}
   if(!per.length)UV.rows.filter(r=>r.start_time).forEach(r=>per.push([hm(r.start_time),hm(r.end_time||r.start_time)]));
   const pFirst=t=>{let i=per.findIndex(x=>x[1]>t);return i<0?per.length-1:i};
   const pLast=t=>{let i=-1;per.forEach((x,j)=>{if(x[0]<t)i=j});return Math.max(i,0)};
@@ -1402,7 +1494,8 @@ function untRender(){
     const lanes=[];bl.filter(x=>!x.strip).sort((x,y)=>x.p0-y.p0||y.p1-x.p1).forEach(x=>{let l=lanes.findIndex(e=>e<x.p0);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=x.p1;x.lane=l});
     const L=Math.max(1,lanes.length);
     bl.forEach(x=>{x.full=x.strip||!bl.some(y=>y!==x&&!y.strip&&y.p0<=x.p1&&y.p1>=x.p0)});
-    days.push({d,k,bl,L,ev:all.filter(r=>r.kind==="event"||(!r.start_time&&r.kind!=="lesson"))});
+    const hol=all.find(untIsHol);
+    days.push({d,k,bl,L,hol,ev:all.filter(r=>!untIsHol(r)&&(r.kind==="event"||(!r.start_time&&r.kind!=="lesson")))});
   }
   const cols=["54px"];days.forEach(x=>{for(let l=0;l<x.L;l++)cols.push("minmax(0,"+(1/x.L).toFixed(3)+"fr)")});
   const hasEv=days.some(x=>x.ev.length),r0=hasEv?3:2;
@@ -1416,15 +1509,20 @@ function untRender(){
   days.forEach(x=>{
     add("uh"+(x.k===today?" today":""),WD[x.d.getDay()].replace(".","")+"<b>"+x.d.getDate()+"</b>",c0,1,x.L);
     if(x.ev.length){const e=add("ue",esc(x.ev.map(v=>v.title).join(" · ")),c0,2,x.L);e.onclick=()=>untShow(untMap(x.ev[0]))}
+    if(x.hol&&!x.bl.some(b=>b.kind!=="cancel")){const[ic,hc]=untHoliday(x.hol.title),h=add("uhol",'<span class="hi">'+ic+'</span><span class="hn">'+esc(x.hol.title.replace(/^🏖 /,"").replace(/ \(bis .*\)$/,"")).replace(/(\S{4,})(ferien)\b/i,"$1\u00ad$2")+'</span>',c0,per.length?r0:2,x.L,Math.max(1,per.length));
+      h.style.setProperty("--hc",hc);h.onclick=()=>untShow(untMap(x.hol));c0+=x.L;return}
     x.bl.forEach(b=>{
       const w=cw/nd/(b.full?1:x.L),sh=untShortOf(b.r),name=b.kind==="exam"?"📝 "+(w<90?sh:b.t):(w<110||narrow?sh:b.t);
-      const e=add("ub "+b.kind+(b.strip?" strip":""),'<span class="un3">'+esc(name)+'</span>',c0+(b.full?0:b.lane),r0+b.p0,b.full?x.L:1,b.p1-b.p0+1);
+      const e=add("ub "+b.kind+(b.strip?" strip":"")+(b.r.manual||b.r.mref?" manual":""),(b.kind==="exam"&&!narrow?'<span class="utag">TEST</span>':"")+'<span class="un3">'+esc(name)+'</span>',c0+(b.full?0:b.lane),r0+b.p0,b.full?x.L:1,b.p1-b.p0+1);
       e.style.setProperty("--sc",untColor(b.t));e.title=b.t+" · "+b.a+"–"+b.b;
-      e.onclick=()=>untShow(Object.assign(untMap(b.r),{end_time:b.b+":00"}));
+      e.onclick=()=>untShow(Object.assign(untMap(b.r),{end_time:b.b+":00",mid:b.r.mid||b.r.mref}));
     });
     c0+=x.L;
   });
   if(!per.length&&!hasEv)add("up",'<span style="padding:20px 0">'+(UV.rows.length?"":"Keine Stunden in dieser Woche")+'</span>',1,2,cols.length);
+  const cd=$("ucdbar");cd.innerHTML="";
+  untNextExams(UV.who,3).forEach(r=>{const sp=document.createElement("span");if(untDays(r.day)<=3)sp.className="soon";sp.innerHTML="<i>📝 "+esc(untExName(r))+"</i><em>"+untCdTxt(r.day)+"</em>";
+    sp.onclick=()=>{UV.wk=weekStart(r.day);UV.sig="";UV.rows=[];untRender();untLoad()};cd.appendChild(sp)});
   const st=UNT.st[UV.who];
   $("umsg").textContent=!UV.who?"Noch niemand verbunden. In den Einstellungen bei WebUntis auf „Verbinden“ tippen.":UV.err||(!st?(p?p.n:"")+" ist noch nicht mit WebUntis verbunden (Einstellungen → WebUntis).":st.last_error?"⚠ "+st.last_error:"");
 }
@@ -1444,6 +1542,50 @@ $("uprev").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.w
 $("unext").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7);UV.sig="";UV.rows=[];untRender();untLoad()};
 $("utoday").onclick=()=>untPick(UV.who);
 $("uclose").onclick=untClose;
+/* ---- Dialog „Selbst eintragen“ ---- */
+const UM={who:null,k:"exam"};
+function untManOpen(pid){
+  UM.who=pid;const p=calP(pid);$("umtit").textContent="Selbst eintragen · "+p.n;
+  untManKind("exam");$("umname").value="";$("umday").value=dkey(new Date(Date.now()+864e5));$("umall").checked=false;$("umstart").value="";$("umend").value="";untManAll();
+  untManList();show("umdlg");
+}
+function untManKind(k){UM.k=k;$("umkind").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  $("umwl").textContent=k==="exam"?"Fach":k==="cancel"?"Was entfällt? (optional)":"Was?";
+  $("umname").placeholder=k==="exam"?"z. B. AM, Mathe":k==="cancel"?"z. B. Sport":"z. B. Wandertag";
+  if(k==="cancel"&&!$("umstart").value){$("umall").checked=true;untManAll()}}
+function untManAll(){$("umtimes").style.display=$("umall").checked?"none":""}
+function untManList(){
+  const ul=$("umlist");ul.innerHTML="";const today=dkey(new Date());
+  (SET.uman||[]).filter(m=>m.p===UM.who&&m.d>=today).sort((a,b)=>a.d<b.d?-1:1).forEach(m=>{
+    const li=document.createElement("li");li.innerHTML='<div><b>'+({exam:"📝 ",cancel:"✕ ",event:"📌 "}[m.k]||"")+esc(m.t||"Entfall")+'</b><br><small>'+dayWord(m.d)+(m.a?" · "+m.a+(m.b?"–"+m.b:""):" · ganzer Tag")+'</small></div>';
+    const x=document.createElement("button");x.className="pill warn";x.textContent="🗑️";x.onclick=()=>untManDel(m.id);li.appendChild(x);ul.appendChild(li)});
+}
+/* frische Einstellungen holen, ändern, zurückschreiben (damit nichts von anderen Geräten verloren geht) */
+async function untManSave(fn){
+  let base=SET;
+  if(SHARED){try{const r=await api("app_settings?select=data&id=eq.1");if(r&&r[0]&&r[0].data&&Array.isArray(r[0].data.people))base=normSet(r[0].data)}catch(e){toast("Keine Verbindung");return false}}
+  const d=JSON.parse(JSON.stringify(base));d.uman=fn(d.uman||[]);
+  if(SHARED){try{await rpc("save_settings",{p_data:d})}catch(e){return false}}
+  applySettings(d);return true;
+}
+async function untManDel(id){
+  if(!await untManSave(l=>l.filter(m=>m.id!==id)))return;
+  untManList();untAfterMan();toast("Gelöscht");
+}
+function untAfterMan(){UV.sig="";untPickRender();if($("usheet").classList.contains("open"))untLoad()}
+$("umkind").querySelectorAll("button").forEach(b=>b.onclick=()=>untManKind(b.dataset.k));
+$("umall").onchange=untManAll;
+$("umcancel").onclick=()=>hide("umdlg");
+$("umsave").onclick=async()=>{
+  const t=$("umname").value.trim(),d=$("umday").value,all=$("umall").checked,a=all?"":$("umstart").value,b=all?"":$("umend").value;
+  if(!d){toast("Bitte ein Datum wählen");return}
+  if(UM.k!=="cancel"&&!t){toast(UM.k==="exam"?"Bitte das Fach eintragen":"Bitte eintragen, was es ist");return}
+  if(b&&a&&b<=a){toast("„Bis“ muss nach „Von“ sein");return}
+  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:UM.who,k:UM.k,t:t||"Entfall",d,a,b:a?b:""};
+  if(!await untManSave(l=>l.concat([m]).filter(x=>x.d>=dkey(new Date(Date.now()-60*864e5)))))return;
+  hide("umdlg");untAfterMan();toast(UM.k==="exam"?"Test eingetragen":UM.k==="cancel"?"Entfall eingetragen":"Termin eingetragen");
+};
+$("uidel").onclick=async()=>{const id=UV.del;if(!id)return;if(!await untManSave(l=>l.filter(m=>m.id!==id)))return;hide("uidlg");untAfterMan();toast("Gelöscht")};
 /* nach unten ziehen schließt den Stundenplan */
 (()=>{const sh=$("usheet");let y0=null,dy=0;
   const st=e=>{if(sh.scrollTop>0||e.target.closest("button"))return;y0=e.touches[0].clientY;dy=0;sh.classList.add("drag")};
