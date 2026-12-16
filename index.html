@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.14">
+<meta name="app-version" content="2026-12-16.15">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -330,7 +330,7 @@ textarea.field{resize:vertical}
 #mdlg .btns .pill{flex:0 1 auto}
 #mdel{margin-right:auto}
 
-/* ===== Frieda ===== */
+/* ===== Frida ===== */
 #fgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 #fgp{justify-content:center}
 #fgp .fh{margin-top:26px}
@@ -526,7 +526,7 @@ textarea.field{resize:vertical}
     <button class="tile glass" id="calbtn"><span class="ti">📅</span><span class="tn">Kalender</span><span class="ts" id="ts-cal"></span></button>
     <button class="tile glass" id="shopbtn"><span class="ti">🛒</span><span class="tn">Einkauf</span><span class="ts" id="ts-shop"></span><span class="badge" id="shopn"></span></button>
     <button class="tile glass" id="mealbtn"><span class="ti">🍝</span><span class="tn">Essen</span><span class="ts" id="ts-meal"></span></button>
-    <button class="tile glass" id="fribtn"><span class="ti">🐕</span><span class="tn">Frieda</span><span class="ts" id="ts-fri"></span></button>
+    <button class="tile glass" id="fribtn"><span class="ti">🐕</span><span class="tn">Frida</span><span class="ts" id="ts-fri"></span></button>
     <button class="tile glass" id="litbtn"><span class="ti">💡</span><span class="tn">Licht</span><span class="ts" id="ts-lit"></span></button>
     <button class="tile glass" id="ovbtn"><span class="ti">📊</span><span class="tn">Übersicht</span><span class="ts" id="ts-ov"></span></button>
     <button class="tile glass" id="setbtn"><span class="ti">⚙️</span><span class="tn">Einstellungen</span><span class="ts" id="ts-set"></span></button>
@@ -636,11 +636,11 @@ textarea.field{resize:vertical}
   <div id="mdays"></div>
 </div>
 
-<!-- Frieda -->
+<!-- Frida -->
 <div class="view" id="frieda">
   <div class="bar">
     <div class="side"><button class="pill" id="fback">‹ Zurück</button></div>
-    <div class="vtitle">🐕 Frieda</div>
+    <div class="vtitle">🐕 Frida</div>
     <div class="side"></div>
   </div>
   <div class="setup" id="fmsg"></div>
@@ -698,7 +698,7 @@ textarea.field{resize:vertical}
         <div class="dsec"><h3>🔔 Erinnerungen</h3><p id="spst"></p>
           <div class="swrow">Ich bin<select id="sme"></select></div>
           <div class="swrow">Termine<input type="checkbox" class="swi" id="spt" role="switch"></div>
-          <div class="swrow">Frieda Gassi<input type="checkbox" class="swi" id="spf" role="switch"></div>
+          <div class="swrow">Frida Gassi<input type="checkbox" class="swi" id="spf" role="switch"></div>
           <div class="swrow">Essen planen (So.)<input type="checkbox" class="swi" id="spe" role="switch"></div>
           <button class="pill wide primary" id="spbtn">Erinnerungen aktivieren</button></div>
         <div class="dsec"><h3>💡 Licht (Home Assistant)</h3><p>Adresse und Zugangsschlüssel bleiben nur auf diesem Gerät.</p>
@@ -740,7 +740,7 @@ textarea.field{resize:vertical}
 <script>
 const BASE=[
  {id:"geschirr",n:"Geschirrspüler",e:"🍽️",pt:1},
- {id:"gassi",n:"Gassi mit Frieda",e:"🐕",pt:1},
+ {id:"gassi",n:"Gassi mit Frida",e:"🐕",pt:1},
  {id:"fall3",n:"Fall für drei",e:"♻️",pt:1},
  {id:"muell",n:"Müll runterbringen",e:"🗑️",pt:1},
  {id:"einkauf",n:"Einkaufen",e:"🛒",pt:1},
@@ -1336,7 +1336,7 @@ $("ssave").onclick=async()=>{
 
 
 /* ===================================================================
-   Neue Bereiche: Einkaufsliste, Essensplan, Frieda, Licht, Wandmodus, Erinnerungen
+   Neue Bereiche: Einkaufsliste, Essensplan, Frida, Licht, Wandmodus, Erinnerungen
    Tabellen und Funktionen dazu: sql/neu.sql
    =================================================================== */
 const NOTSET=e=>/relation|does not exist|schema cache|Could not find|PGRST2|^404$/i.test(e&&e.message||"");
@@ -1550,7 +1550,7 @@ $("mtoday").onclick=()=>mealWeek(0);
 $("mealbtn").onclick=()=>{MEAL.week=wstart(new Date());go("meals");mealRender();mealLoad(true)};
 $("mback").onclick=goHome;
 
-/* ===== Frieda: Gassi (Aufgabe „gassi“, zählt Punkte), Füttern (Tabelle pet_log), Tierarzt (Kalender) ===== */
+/* ===== Frida: Gassi (Aufgabe „gassi“, zählt Punkte), Füttern (Tabelle pet_log), Tierarzt (Kalender) ===== */
 const PET={log:[],missing:false,sig:"",vet:[]};
 async function petLoad(force){
   if(!PIN)return;
@@ -1597,7 +1597,7 @@ function friRender(){
   });
 }
 function friButtons(){
-  personButtons($("fgb"),p=>{const t=task("gassi");ask("Gassi eintragen?",p.n+" war mit Frieda draußen","Ja, eintragen",()=>{
+  personButtons($("fgb"),p=>{const t=task("gassi");ask("Gassi eintragen?",p.n+" war mit Frida draußen","Ja, eintragen",()=>{
     const ts=pickedTs();if(dupe("gassi",p.id,ts)){toast("Ist schon eingetragen");return}rpc("add_entry",{p_task:"gassi",p_person:p.id,p_ts:ts.toISOString()}).then(()=>{toast("Gassi eingetragen");return refresh(true)}).then(friRender).catch(()=>{});
   },true)});
 }
@@ -1769,7 +1769,7 @@ function wallRender(){
   const m=MEAL.map[tk],mm=MEAL.map[mk];
   $("wmeal").innerHTML='<h4>🍝 Essen heute</h4>'+(m&&m.dish?'<div class="wbig">'+esc(m.dish)+'</div>'+(m.cook?'<div class="wsm">'+esc(person(m.cook).n)+' kocht</div>':""):'<div class="wbig" style="color:var(--muted)">noch offen</div>')+(mm&&mm.dish?'<div class="wsm">Morgen: '+esc(mm.dish)+'</div>':"");
   const lg=lastGassi();
-  $("wfri").innerHTML='<h4>🐕 Frieda · zuletzt Gassi</h4>'+(lg?'<div class="wbig">'+ago(lg.ts)+'</div><div class="wsm">'+hhmm(lg.ts)+' Uhr mit '+esc(person(lg.p).n)+'</div>':'<div class="wbig">noch nie</div>');
+  $("wfri").innerHTML='<h4>🐕 Frida · zuletzt Gassi</h4>'+(lg?'<div class="wbig">'+ago(lg.ts)+'</div><div class="wsm">'+hhmm(lg.ts)+' Uhr mit '+esc(person(lg.p).n)+'</div>':'<div class="wbig">noch nie</div>');
   $("wdran").innerHTML='<h4>Wer ist dran?</h4><div class="wdr">'+tasks().map(t=>{const r=dran(t.id);return r?'<div>'+esc(t.e)+" "+dot(r.p)+esc(r.p.n)+(r.n>1?" <small>"+r.n+"×</small>":"")+'</div>':""}).join("")+'</div>';
 }
 
