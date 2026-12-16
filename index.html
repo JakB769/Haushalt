@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.18">
+<meta name="app-version" content="2026-12-16.19">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -524,6 +524,24 @@ textarea.field{resize:vertical}
   #upnext .it .dot{width:10px;height:10px}
   #upnext .it .tt2{max-width:none;flex:1}
   #upnext .it small{font-size:12px}
+}
+/* Große Bildschirme (Mac/Laptop): breiter und größere Knöpfe */
+@media (min-width:1200px) and (min-height:640px){
+  .wrapc{width:min(1500px,100%)}
+  #shopwrap .panel{gap:18px;padding:26px 30px}
+  #slist,#sdone{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+  #slist li,#sdone li{font-size:23px;min-height:64px;padding:14px 18px}
+  #slist .none{grid-column:1/-1}
+  .ck{width:36px;height:36px;font-size:20px}
+  .field{font-size:22px;padding:16px 20px}
+  .addrow .pill{width:70px;min-height:62px;font-size:34px}
+  #ssug{gap:12px}
+  #ssug button,.sug{padding:14px 24px;font-size:21px;min-height:56px}
+  .pill,select{min-height:60px;font-size:19px;padding:0 26px}
+  .pbs{gap:14px}
+  .p.sm{padding:38px 12px;font-size:30px}
+  #flog li,#flogp li{font-size:21px}
+  .list li{font-size:20px;min-height:56px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
