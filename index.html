@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.10">
+<meta name="app-version" content="2026-12-16.11">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -1639,7 +1639,7 @@ function litRender(){
 /* Kurzbefehl starten. Im Browser kommt man danach per x-success wieder zurück;
    als Home-Bildschirm-App würde das Safari öffnen, dort also ohne Rücksprung. */
 function runShortcut(name){
-  const n=encodeURIComponent(name),back=encodeURIComponent(location.href.split("#")[0]);
+  const n=encodeURIComponent(name),back=encodeURIComponent(location.href.split("#")[0]+"#licht");
   location.href=navigator.standalone?"shortcuts://run-shortcut?name="+n:"shortcuts://x-callback-url/run-shortcut?name="+n+"&x-success="+back+"&x-cancel="+back+"&x-error="+back;
 }
 $("litbtn").onclick=()=>{go("lights");litRender();if(haOk())litLoad()};
@@ -1833,6 +1833,8 @@ function boot(){
     else if(!isOn("lights"))refresh();
   },5000);
   upLoad();shopLoad();mealLoad();petLoad();
+  /* Rücksprung aus Kurzbefehle landet wieder auf der Licht-Seite */
+  if(location.hash==="#licht"){history.replaceState(null,"",location.pathname+location.search);$("litbtn").click()}
   setInterval(()=>{if(document.hidden)return;upLoad();if(!isOn("shop"))shopLoad();if(isOn("home"))renderHome();if(isOn("frieda"))friRender();if(isOn("wall")||isOn("home"))mealLoad()},60000);
   document.addEventListener("visibilitychange",()=>{keepAwake();if(!document.hidden){refresh();checkUpdate();shopLoad()}});
   idleReset();keepAwake();
