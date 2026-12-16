@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
     const { error } = await sb.from("push_sent").insert({ key: m.key });
     if (error) continue;
     const prefKey = m.kind;
-    const to = (subs as Sub[]).filter((s) => s.prefs?.[prefKey] !== false && (!m.person || !s.person_id || s.person_id === m.person));
+    const to = (subs as Sub[]).filter((s) => s.prefs?.[prefKey] !== false && (!m.person || !s.person_id || m.person.split(",").includes(s.person_id)));
     for (const s of to) {
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, tag: m.key, url: APP }), { TTL: 3600 });
