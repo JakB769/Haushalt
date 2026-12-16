@@ -3,7 +3,9 @@
 //  - Termine: 60 Minuten vorher, ganztägige morgens um 7 Uhr
 //  - Frieda: ab 12 Uhr, wenn noch niemand Gassi war; ab 18:30, wenn sie noch kein Abendessen hatte
 //  - Essen: Sonntag ab 17 Uhr, wenn für die nächste Woche weniger als 4 Tage geplant sind
-// Geheimnisse (Supabase → Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET
+// Die Push-Schlüssel erzeugt die Funktion beim ersten Lauf selbst und legt sie in push_config ab
+// (nicht öffentlich lesbar; die App holt nur den öffentlichen Teil über get_push_key).
+// Die Funktion darf jeder aufrufen: sie verschickt nur fällige Erinnerungen, jede nur einmal.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -38,9 +40,15 @@ export function occurs(e: Ev, k: string): boolean {
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return new Response("nein", { status: 401 });
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  webpush.setVapidDetails(APP, Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
+  let { data: cfg } = await sb.from("push_config").select("public_key,private_key").eq("id", 1).maybeSingle();
+  if (!cfg) {
+    const k = webpush.generateVAPIDKeys();
+    await sb.from("push_config").insert({ id: 1, public_key: k.publicKey, private_key: k.privateKey });
+    ({ data: cfg } = await sb.from("push_config").select("public_key,private_key").eq("id", 1).maybeSingle());
+    if (!cfg) return new Response("Schlüssel konnten nicht gespeichert werden", { status: 500 });
+  }
+  webpush.setVapidDetails(APP, cfg.public_key, cfg.private_key);
 
   const { data: subs } = await sb.from("push_subs").select("endpoint,sub,person_id,prefs");
   if (!subs?.length) return new Response("keine Geräte");
