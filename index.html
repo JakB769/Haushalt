@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-16.15">
+<meta name="app-version" content="2026-12-16.16">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -500,6 +500,18 @@ textarea.field{resize:vertical}
   #mdlg .btns{gap:8px;flex-wrap:nowrap}
   #mdlg .btns .pill{min-height:46px;padding:0 12px;font-size:15px}
   #ssug button:nth-child(n+9){display:none}
+}
+/* Handy: Startseite passt ohne Scrollen auf einen Bildschirm (Kopf, Termine, 8 Kacheln) */
+@media (max-width:760px){
+  #home{overflow:hidden;gap:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #home h1{font-size:30px}
+  #home .clock{font-size:14px;margin-top:2px}
+  #tiles{flex:1 1 0;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+  .tile{gap:4px;padding:8px 6px;min-height:0;border-radius:22px}
+  .tile .ti{width:clamp(36px,7.5vh,60px);height:clamp(36px,7.5vh,60px);font-size:clamp(22px,4.4vh,34px)}
+  .tile .tn{font-size:clamp(15px,2.4vh,20px)}
+  .tile .ts{font-size:12px}
+  .tile .badge{top:8px;right:8px;min-width:24px;height:24px;font-size:13px}
 }
 /* Handy: Termine im 2er-Raster, zwei Zeilen = vier Termine */
 @media (max-width:760px){
