@@ -1,7 +1,10 @@
 // WebUntis-Stundenpläne in den Familienkalender holen.
 // Läuft stündlich (pg_cron, siehe sql/webuntis.sql) und direkt nach dem Eintragen eines Links in der App ({"person":"jakob"}).
-// Für jede Person in untis_feeds wird der private iCal-Link von WebUntis geladen, die Termine werden
-// eingeteilt (Prüfung / Entfall / normale Stunde) und in untis_events ersetzt.
+// Für jede Person in untis_feeds wird ihr WebUntis-Kalender geladen, die Termine werden
+// eingeteilt (Prüfung / Entfall / normale Stunde) und in untis_events ersetzt. Zwei Wege:
+//  - iCal-Link (https://…webuntis.com/…), falls die Schule ihn für Schüler freigibt
+//  - Untis-Mobile-Zugang (untis://setschool?url=…&school=…&user=…&key=…, aus Profil → Freigaben):
+//    Anmeldung wie die Untis-App mit Einmal-Code aus dem Schlüssel, dann Stundenplan, Prüfungen und Ferien.
 // Die Links selbst verlassen die Datenbank nie Richtung App.
 // JWT-Prüfung aus: die Funktion gibt nichts Privates zurück, nur Anzahlen.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -74,6 +77,101 @@ export function toRows(person: string, text: string, from: string, to: string): 
   return out;
 }
 
+// ===== Untis-Mobile-Zugang =====
+const HOSTOK = /^[a-z0-9.-]+\.(webuntis\.com|untis\.at|untis\.com)$/i;
+export function parseMobile(u: string) {
+  const q = new URL(u.replace(/^untis:\/\/setschool\?/i, "https://x/?")).searchParams;
+  const host = (q.get("url") || "").replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+  const m = { host, school: q.get("school") || "", user: q.get("user") || "", key: (q.get("key") || "").replace(/\s+/g, "").toUpperCase() };
+  if (!HOSTOK.test(m.host) || !m.school || !m.user || !m.key) throw new Error("Zugangsdaten unvollständig");
+  return m;
+}
+// Einmal-Code (TOTP, 30 s, 6 Stellen) aus dem Base32-Schlüssel, wie in der Untis-App
+export async function totp(key: string, t = Date.now()) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of key.replace(/=+$/, "")) { const v = A.indexOf(c); if (v < 0) throw new Error("Schlüssel ungültig"); bits += v.toString(2).padStart(5, "0"); }
+  const raw = new Uint8Array(Math.floor(bits.length / 8)).map((_, i) => parseInt(bits.slice(i * 8, i * 8 + 8), 2));
+  const msg = new Uint8Array(8);
+  let c = Math.floor(t / 30000);
+  for (let i = 7; i >= 0; i--) { msg[i] = c & 0xff; c = Math.floor(c / 256); }
+  const k = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, msg));
+  const o = h[h.length - 1] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1e6).padStart(6, "0");
+}
+const udate = (k: string) => k.replace(/-/g, "");
+const kdate = (n: number | string) => { const s = String(n); return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`; };
+const utime = (n?: number) => (n == null ? null : `${String(Math.floor(n / 100)).padStart(2, "0")}:${String(n % 100).padStart(2, "0")}`);
+const names = (a?: { name?: string; longname?: string }[]) => (a ?? []).map((x) => x.longname || x.name).filter(Boolean).join(", ");
+
+async function mobileRows(person: string, u: string, from: string, to: string): Promise<Row[]> {
+  const m = parseMobile(u), base = `https://${m.host}/WebUntis`;
+  const ua = { "User-Agent": "Mozilla/5.0 Haushalt-App", Accept: "application/json" };
+  const school = encodeURIComponent(m.school);
+  const login = await fetch(`${base}/jsonrpc_intern.do?m=getUserData2017&school=${school}&v=i2.2`, {
+    method: "POST", headers: { ...ua, "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ id: "haushalt", method: "getUserData2017", jsonrpc: "2.0", params: [{ auth: { clientTime: Date.now(), user: m.user, otp: await totp(m.key) } }] }),
+  });
+  const lj = await login.json().catch(() => null);
+  if (!login.ok || !lj || lj.error) throw new Error("Anmeldung bei WebUntis fehlgeschlagen" + (lj?.error?.message ? ": " + lj.error.message : ` (${login.status})`));
+  const sid = (login.headers.getSetCookie?.() ?? [login.headers.get("set-cookie") || ""]).join(";").match(/JSESSIONID=([^;]+)/)?.[1];
+  if (!sid) throw new Error("WebUntis hat keine Sitzung geliefert");
+  const cookie = `JSESSIONID=${sid}; schoolname=${encodeURIComponent("_" + btoa(unescape(encodeURIComponent(m.school))))}`;
+  const get = async (path: string) => { const r = await fetch(`${base}${path}`, { headers: { ...ua, Cookie: cookie }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`WebUntis ${path.split("?")[0]}: ${r.status}`); return r.json(); };
+  const rpc = async (method: string, params: unknown) => {
+    const r = await fetch(`${base}/jsonrpc.do?school=${school}`, { method: "POST", headers: { ...ua, Cookie: cookie, "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ id: "haushalt", method, params, jsonrpc: "2.0" }) });
+    const j = await r.json().catch(() => null);
+    if (!j || j.error) throw new Error(`WebUntis ${method}: ${j?.error?.message || r.status}`);
+    return j.result;
+  };
+  const out: Row[] = [], exams: Row[] = [];
+  try {
+    const cfg = await get("/api/app/config");
+    const user = cfg?.data?.loginServiceConfig?.user, me = user?.persons?.find((p: { id: number }) => p.id === user.personId);
+    if (!user || !me) throw new Error("WebUntis: Person nicht gefunden");
+    // Stundenplan: eine Woche zurück bis 8 Wochen voraus, in 4-Wochen-Stücken
+    const lend = addDays(from, PAST_DAYS + 56) < to ? addDays(from, PAST_DAYS + 56) : to;
+    for (let a = addDays(from, 7); a <= lend; a = addDays(a, 28)) {
+      const b = addDays(a, 27) < lend ? addDays(a, 27) : lend;
+      const tt = await rpc("getTimetable", { options: { element: { id: user.personId, type: me.type }, startDate: udate(a), endDate: udate(b), showLsText: true, showSubstText: true, showInfo: true, subjectFields: ["name", "longname"], roomFields: ["name"], teacherFields: ["name"] } });
+      for (const l of tt ?? []) {
+        const su = names(l.su), ro = (l.ro ?? []).map((x: { name: string }) => x.name).join(", ");
+        const txt = [l.lstext, l.substText, l.info].filter(Boolean).join(" · ");
+        const kind = l.code === "cancelled" ? "cancel" : EXAM.test(txt) || l.activityType === "Prüfung" ? "exam" : "lesson";
+        out.push({ person_id: person, title: (su || l.lstext || "Unterricht").slice(0, 80), day: kdate(l.date), start_time: utime(l.startTime), end_time: utime(l.endTime), kind,
+          info: [ro && "📍 " + ro, l.code === "irregular" ? "Vertretung/Änderung" : "", txt].filter(Boolean).join("\n").slice(0, 300) || null });
+      }
+    }
+    // Prüfungen (Schularbeiten, Tests …), so weit WebUntis sie kennt
+    try {
+      const ex = await get(`/api/exams?startDate=${udate(from)}&endDate=${udate(to)}&klasseId=-1&withGrades=false`);
+      for (const e of ex?.data?.exams ?? []) {
+        const str = (x: unknown) => typeof x === "string" ? x : (x as { name?: string; displayName?: string })?.displayName || (x as { name?: string })?.name || "";
+        const t = [e.examType, str(e.subject), e.name].map(str).filter(Boolean);
+        const rooms = (e.rooms ?? []).map(str).filter(Boolean).join(", ");
+        exams.push({ person_id: person, title: ([...new Set(t)].join(" · ") || "Prüfung").slice(0, 80), day: kdate(e.examDate), start_time: utime(e.startTime), end_time: utime(e.endTime), kind: "exam",
+          info: [rooms && "📍 " + rooms, e.text].filter(Boolean).join("\n").slice(0, 300) || null });
+      }
+    } catch { /* manche Schulen geben die Prüfungsliste nicht frei */ }
+    // Ferien und schulfreie Tage
+    try {
+      for (const h of (await rpc("getHolidays", {})) ?? []) {
+        const s = kdate(h.startDate), e = kdate(h.endDate);
+        if (e < from || s > to) continue;
+        out.push({ person_id: person, title: ("🏖 " + (h.longName || h.name) + (e > s ? ` (bis ${+e.slice(8)}.${+e.slice(5, 7)}.)` : "")).slice(0, 80), day: s < from ? from : s, start_time: null, end_time: null, kind: "event", info: null });
+      }
+    } catch { /* egal */ }
+  } finally {
+    await rpc("logout", {}).catch(() => {});
+  }
+  // gleiche Prüfung aus Stundenplan und Prüfungsliste nur einmal
+  const seen = new Set<string>();
+  return exams.concat(out).filter((r) => { const k = [r.day, r.start_time, r.kind === "exam" ? "" : r.title, r.kind].join("|"); if (seen.has(k)) return false; seen.add(k); return true; })
+    .filter((r) => r.day >= from && r.day <= to);
+}
+
 const addDays = (k: string, n: number) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 Deno.serve(async (req) => {
@@ -92,11 +190,15 @@ Deno.serve(async (req) => {
   const result: Record<string, unknown> = {};
   for (const f of feeds ?? []) {
     try {
-      const r = await fetch(f.url.replace(/^webcals?:\/\//i, "https://"), { headers: { "User-Agent": "Haushalt-App Kalender", Accept: "text/calendar,*/*" }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 || r.status === 404 ? `Link ungültig oder abgelaufen (${r.status})` : `WebUntis antwortet mit ${r.status}`);
-      const text = await r.text();
-      if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("Der Link liefert keinen Kalender (iCal)");
-      const rows = toRows(f.person_id, text, from, to);
+      let rows: Row[];
+      if (/^untis:/i.test(f.url)) rows = await mobileRows(f.person_id, f.url, from, to);
+      else {
+        const r = await fetch(f.url.replace(/^webcals?:\/\//i, "https://"), { headers: { "User-Agent": "Haushalt-App Kalender", Accept: "text/calendar,*/*" }, signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 || r.status === 404 ? `Link ungültig oder abgelaufen (${r.status})` : `WebUntis antwortet mit ${r.status}`);
+        const text = await r.text();
+        if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("Der Link liefert keinen Kalender (iCal)");
+        rows = toRows(f.person_id, text, from, to);
+      }
       // ersetzen: alte Einträge dieser Person raus, neue rein
       const del = await sb.from("untis_events").delete().eq("person_id", f.person_id);
       if (del.error) throw new Error(del.error.message);

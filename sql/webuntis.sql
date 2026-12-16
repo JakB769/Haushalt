@@ -43,7 +43,12 @@ begin
     return;
   end if;
   u := regexp_replace(u, '^webcals?://', 'https://', 'i');
-  if u !~* '^https://[a-z0-9.-]+\.(webuntis\.com|untis\.at|untis\.com)(:[0-9]+)?/' or length(u) > 1000 then
+  -- iCal-Link oder Untis-Mobile-Zugang (untis://setschool?url=…&school=…&user=…&key=…)
+  if length(u) > 1000 or not (
+       u ~* '^https://[a-z0-9.-]+\.(webuntis\.com|untis\.at|untis\.com)(:[0-9]+)?/'
+    or (u ~* '^untis://setschool\?' and u ~* '[?&]url=[a-z0-9.-]+\.(webuntis\.com|untis\.at|untis\.com)(&|$)'
+        and u ~* '[?&]school=[^&]+' and u ~* '[?&]user=[^&]+' and u ~* '[?&]key=[A-Z2-7]{8,}')
+  ) then
     raise exception 'Das ist kein WebUntis-Link';
   end if;
   insert into public.untis_feeds (person_id, url) values (p_person, u)
