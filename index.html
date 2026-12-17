@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.10">
+<meta name="app-version" content="2026-12-17.11">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -233,7 +233,10 @@ select option{color:#000}
 #msglist li .dot{flex:none}
 #msgdlg p.fst{font-size:15px}
 #msglist li span.mt{flex:1;min-width:0;overflow-wrap:anywhere}
-#msglist li small{color:var(--muted);white-space:nowrap;text-align:right;line-height:1.35}
+#msglist li small{color:var(--muted);white-space:nowrap;font-size:13px}
+#msglist li span.mt{display:flex;flex-direction:column;gap:2px}
+#msglist .mtx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:699px){#msgtxt{min-height:76px!important}#msgdlg .box{padding:22px 20px;max-height:96vh}#msgdlg{padding:10px}#msglist li{padding:7px 10px}}
 #msglist li button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:4px 6px}
 #msgdur{display:flex;align-items:center;justify-content:space-between;gap:16px}
 #msgdur>div{display:flex;flex-direction:column;gap:4px}
@@ -246,6 +249,22 @@ select option{color:#000}
 .wh-in::-webkit-scrollbar{display:none}
 .wh-in div{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;font-weight:600;color:rgba(255,255,255,.45);cursor:pointer;font-variant-numeric:tabular-nums;transition:color .15s}
 .wh-in div.on{color:#fff;font-size:21px;font-weight:800}
+#msgmain{display:flex;flex-direction:column;gap:18px}
+#msgtw{display:flex;flex-direction:column;gap:18px;min-width:0}
+#msgtw textarea{width:100%;box-sizing:border-box}
+#msgdlg .box{gap:16px}
+/* breite Bildschirme (iPad, Mac): alles ohne Scrollen, Text und Rad nebeneinander */
+@media (min-width:700px){
+  #msgdlg .box{width:min(800px,100%);max-height:none;padding:24px 28px}
+  #msgdlg h2{font-size:24px}
+  #msgppl{flex-wrap:nowrap}
+  #msgmain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:stretch}
+  #msgtw{gap:4px}#msgtw textarea{flex:1;min-height:150px}#msgcnt{margin-top:0}
+  #msgdur{flex-direction:column;justify-content:center;gap:8px;text-align:center}
+  #msgdur>div:first-child{align-items:center}
+  #msglist li{padding:8px 12px}
+  #msglist li span.mt{flex-direction:row;align-items:center;gap:12px}#msglist .mtx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 #msglh{margin:0;font-size:15px;font-weight:700;color:var(--muted)}
 #msglh:empty{display:none}
 #untis{gap:16px}
@@ -1051,9 +1070,9 @@ textarea.field{resize:vertical}
 <div class="dlg" id="msgdlg"><div class="box glass">
   <h2>✉️ Nachricht schicken</h2>
   <label>Von wem?</label><div id="msgppl" class="ppl"></div>
-  <textarea id="msgtxt" maxlength="200" rows="3" placeholder="z. B. Bin um 18 Uhr zurück, Pizza ist im Kühlschrank"></textarea>
-  <div id="msgcnt"></div>
-  <div id="msgdur"><div><b>Wie lange anzeigen?</b><small id="msgdurhint"></small></div><div class="wheel"><div class="wh-in" id="msgwheel"></div></div></div>
+  <div id="msgmain"><div id="msgtw"><textarea id="msgtxt" maxlength="200" rows="3" placeholder="z. B. Bin um 18 Uhr zurück, Pizza ist im Kühlschrank"></textarea>
+  <div id="msgcnt"></div></div>
+  <div id="msgdur"><div><b>Wie lange anzeigen?</b><small id="msgdurhint"></small></div><div class="wheel"><div class="wh-in" id="msgwheel"></div></div></div></div>
   <div class="btns"><button class="pill" id="msgcancel">Abbrechen</button><button class="pill primary" id="msgsend">Senden</button></div>
   <h3 id="msglh"></h3><ul id="msglist"></ul>
 </div></div>
@@ -2605,7 +2624,7 @@ function msgList(){
   const l=msgLive();$("msglh").textContent=l.length?"Gerade auf dem Bildschirmschoner":"";
   const ul=$("msglist");ul.innerHTML="";
   l.forEach(m=>{const li=document.createElement("li"),p=msgWho(m);
-    li.innerHTML=dot(p)+'<span class="mt"><b>'+esc(p.n)+':</b> '+esc(m.body)+'</span><small>'+msgWhen(m.created_at)+'<br>noch '+msgLeft(m)+'</small><button aria-label="Löschen">✕</button>';
+    li.innerHTML=dot(p)+'<span class="mt"><span class="mtx"><b>'+esc(p.n)+':</b> '+esc(m.body)+'</span><small>'+msgWhen(m.created_at)+' · noch '+msgLeft(m)+'</small></span><button aria-label="Löschen">✕</button>';
     li.querySelector("button").onclick=async()=>{try{await rpc("msg_del",{p_id:m.id});MSG.list=MSG.list.filter(x=>x.id!==m.id);msgList();msgBadge();if(isOn("wall"))wallMsgs();toast("Nachricht gelöscht")}catch(e){}};
     ul.appendChild(li)});
 }
