@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.3">
+<meta name="app-version" content="2026-12-17.4">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -180,13 +180,15 @@ select option{color:#000}
 #upnext.on{display:flex}
 #upnext .ic{font-size:26px}
 /* Startseite: wann Jakob und Simon Schule haben */
-#uschool{display:none;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 16px;border-radius:var(--r-md);text-align:left;color:var(--text);font-size:17px}
-#uschool.on{display:flex}
-#uschool .sc{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600;min-width:0}
-#uschool .sc i{width:10px;height:10px;border-radius:50%;background:var(--pc);flex-shrink:0}
-#uschool .sc small{color:var(--muted);font-weight:500}
-#uschool .sc b{font-variant-numeric:tabular-nums}
-@media (max-width:760px){#uschool{font-size:14px;padding:8px 10px;gap:6px}#uschool .sc{padding:5px 10px;flex:1 1 100%}}
+/* Bildschirmschoner: wann Jakob und Simon Schule haben */
+#wschool{display:flex;flex-direction:column;gap:8px;margin-top:22px;padding-left:6px}
+#wschool:empty{display:none}
+#wschool .sc{display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.2vw,28px);font-weight:600;white-space:nowrap;min-width:0}
+#wschool .sc i{width:14px;height:14px;border-radius:50%;background:var(--pc);flex-shrink:0}
+#wschool .sc small{color:var(--muted);font-weight:500;font-size:.8em}
+#wschool .sc b{font-variant-numeric:tabular-nums}
+#wall.night #wschool{display:none}
+@media (max-width:760px){#wschool{align-items:center;padding-left:0}}
 #upnext .items{display:flex;gap:8px 10px;flex-wrap:wrap;overflow:hidden;min-width:0;flex:1}
 #upnext .it{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600}
 #upnext .it small{color:var(--muted);font-weight:500;flex-shrink:0}
@@ -726,7 +728,6 @@ textarea.field{resize:vertical}
     <div><h1>Haushalt</h1><div class="clock sub"></div></div>
     <button class="pill" id="setbtn" aria-label="Einstellungen">⚙️</button>
   </div>
-  <button class="glass" id="uschool" aria-label="Schulzeiten"></button>
   <button class="glass" id="upnext" aria-label="Nächste Termine"><span class="items" id="upitems"></span><span class="go">›</span></button>
   <div id="tiles">
     <button class="tile glass" id="chobtn"><span class="ti">🧹</span><span class="tn">Haushalt</span><span class="ts" id="ts-cho"></span></button>
@@ -893,7 +894,7 @@ textarea.field{resize:vertical}
 
 <!-- Wandmodus -->
 <div id="wall">
-  <div class="wl-l"><div id="wclock"></div><div id="wdate"></div></div>
+  <div class="wl-l"><div id="wclock"></div><div id="wdate"></div><div id="wschool"></div></div>
   <div class="wbox glass" id="wtoday"></div>
   <div class="wl-b">
     <div class="wbox glass wcard" id="wmeal"></div>
@@ -1404,7 +1405,7 @@ function untTile(){
 }
 /* nächster Schultag pro Person: Beginn bis Ende (heute, solange die Schule noch nicht aus ist) */
 function untSchool(){
-  const box=$("uschool");if(!box)return;
+  const box=$("wschool");if(!box)return;
   const now=new Date(),today=dkey(now),nowt=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   const out=[];
   untPeople().forEach(p=>{
@@ -1420,7 +1421,7 @@ function untSchool(){
     else return;
     out.push('<span class="sc" style="--pc:'+p.c+'"><i></i>🏫 '+esc(p.n)+' '+txt+'</span>');
   });
-  box.innerHTML=out.join("");box.classList.toggle("on",!!out.length);
+  box.innerHTML=out.join("");
 }
 async function untOpen(){
   if(!Object.keys(UNT.st).length)await untStatus();
@@ -1572,7 +1573,6 @@ function untShort(t){
   return s.length>=2?s:(w[0].length<=7?w[0]:w[0].slice(0,3).toUpperCase());
 }
 $("untbtn").onclick=untOpen;
-$("uschool").onclick=untOpen;
 $("uback").onclick=goHome;
 $("uprev").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()-7);UV.sig="";UV.rows=[];untRender();untLoad()};
 $("unext").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7);UV.sig="";UV.rows=[];untRender();untLoad()};
@@ -2430,6 +2430,7 @@ function wallRender(){
   $("wall").classList.toggle("night",h>=22||h<6);
   $("wclock").textContent=pad(h)+":"+pad(d.getMinutes());
   $("wdate").textContent=WDL[d.getDay()]+", "+d.getDate()+". "+MN[d.getMonth()];
+  untTile();
   const night=h>=22||h<6;
   /* Termine der nächsten Tage, nach Tag gruppiert; nachts nur das Nächste */
   const up=CAL.up.filter(e=>e.day>tk||(e.day===tk&&(!e.start_time||hm(e.end_time||e.start_time)>=now))).slice(0,night?3:8);
