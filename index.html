@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.15">
+<meta name="app-version" content="2026-12-17.16">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -865,8 +865,11 @@ textarea.field{resize:vertical}
   #fgrid #flogp{min-height:0;overflow:auto}
   #overview>.bar .vtitle{display:none!important}
   /* Haushaltsaufgaben: Kacheln teilen sich die Höhe */
-  #tasks{flex:1 1 0;min-height:0;overflow:auto;grid-auto-rows:minmax(60px,1fr);gap:10px}
-  #tasks .task{min-height:0;padding:8px 16px}
+  #tasks{flex:1 1 0;min-height:0;overflow:auto;grid-auto-rows:minmax(44px,1fr);gap:8px}
+  #tasks .task{min-height:0;padding:4px 14px;gap:12px;border-radius:20px}
+  #tasks .task .e{width:auto;height:auto;aspect-ratio:1;max-height:min(58px,100%);min-height:0;font-size:clamp(20px,3.4vh,32px);align-self:stretch;margin:2px 0}
+  #tasks .task .n{font-size:clamp(15px,2.2vh,19px);line-height:1.15}
+  #tasks .task .dran{font-size:13px;line-height:1.1;margin-top:1px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1171,6 +1174,9 @@ const BASE=[
 ];
 /* Punkte: eigene Aufgaben bekommen DEF_PT, solange in den Einstellungen nichts anderes steht */
 const DEF_PT=1;
+/* Passendes Symbol zum Aufgabennamen (für neue Aufgaben und alte ohne eigenes Symbol) */
+const EMO_GUESS=[[/papier|karton/i,"📦"],[/bio/i,"🍂"],[/glas|flasche/i,"🍾"],[/müll|mist|abfall/i,"🗑️"],[/frühstück/i,"🥐"],[/mittag/i,"🍳"],[/abend|koch|essen/i,"🍲"],[/back/i,"🧁"],[/aufhäng|abhäng|bügel|zusammenleg/i,"👕"],[/wäsche|wasch/i,"🧺"],[/staub ?saug|saugen/i,"🧹"],[/wisch|boden/i,"🧽"],[/bad|klo|wc|toilette/i,"🚽"],[/fenster/i,"🪟"],[/putz|sauber/i,"🧽"],[/aufräum|ordnung/i,"🧹"],[/bett/i,"🛏️"],[/blume|pflanze|gieß/i,"🪴"],[/garten|rasen/i,"🌱"],[/auto/i,"🚗"],[/katze/i,"🐈"],[/hund|gassi|frida/i,"🐕"],[/einkauf/i,"🛒"],[/geschirr|abwasch|spül/i,"🍽️"],[/tisch/i,"🍴"],[/schnee/i,"❄️"],[/post|brief/i,"📬"],[/hausaufgabe|lernen/i,"📚"]];
+const guessEmo=n=>{const h=EMO_GUESS.find(([r])=>r.test(n||""));return h?h[1]:"📝"};
 /* Standardwerte; was in den Einstellungen geändert wird, liegt in SET (Supabase app_settings bzw. lokal) */
 const DEF_PEOPLE=[
  {id:"bernadette",n:"Bernadette",c:"#ffbf2e"},
@@ -1273,7 +1279,7 @@ function renderChores(){
   });
   const a=document.createElement("button");a.className="task add";
   a.innerHTML='<span class="e">+</span><span class="n">Aufgabe hinzufügen</span>';
-  a.onclick=()=>{$("nn").value="";$("ne").textContent="📝";show("dlg");$("nn").focus()};
+  a.onclick=()=>{$("nn").value="";$("ne").textContent="📝";delete $("ne").dataset.picked;show("dlg");$("nn").focus()};
   box.appendChild(a);
 }
 /* Startseite: acht Kacheln, darunter je eine kurze Info */
@@ -2000,7 +2006,8 @@ function doneEmoji(e){e=(e||"").trim();if(!e)return;hide("emdlg");const f=epick;
 $("eok").onclick=()=>doneEmoji($("ein").value);
 $("ein").onkeydown=e=>{if(e.key==="Enter")doneEmoji($("ein").value)};
 $("ex").onclick=()=>{epick=null;hide("emdlg")};
-$("ne").onclick=()=>pickEmoji($("ne").textContent,e=>$("ne").textContent=e);
+$("ne").onclick=()=>pickEmoji($("ne").textContent,e=>{$("ne").textContent=e;$("ne").dataset.picked="1"});
+$("nn").addEventListener("input",()=>{if(!$("ne").dataset.picked)$("ne").textContent=guessEmo($("nn").value)});
 
 function openSettings(){
   draft=JSON.parse(JSON.stringify(SET));
@@ -2767,7 +2774,7 @@ async function refresh(force){
     if(sCheck)try{const r=await api("app_settings?select=data&id=eq.1");SHARED=true;if(r&&r[0])applySettings(r[0].data)}catch(x){SHARED=false;if(/404|exist|app_settings/i.test(x.message))sCheck=false}
     const sig=JSON.stringify([e.map(x=>x.id),c.map(x=>x.id),SET]);
     entries=e.map(x=>({id:x.id,t:x.task_id,p:x.person_id,ts:x.ts}));
-    custom=c.map(x=>({id:x.id,n:x.name,e:x.emoji||"📝"}));
+    custom=c.map(x=>({id:x.id,n:x.name,e:x.emoji&&x.emoji!=="📝"?x.emoji:guessEmo(x.name)}));
     if(force===true||sig!==lastSig){lastSig=sig;rerender()}
   }catch(err){online(false)}
 }
