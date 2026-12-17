@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.16">
+<meta name="app-version" content="2026-12-17.17">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -1752,9 +1752,15 @@ function untShort(t){
 }
 $("untbtn").onclick=untOpen;
 $("uback").onclick=goHome;
-$("uprev").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()-7);UV.sig="";UV.rows=[];untRender();untLoad()};
-$("unext").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7);UV.sig="";UV.rows=[];untRender();untLoad()};
-$("utoday").onclick=()=>untPick(UV.who);
+function untShift(n){UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7*n);UV.sig="";UV.rows=[];slideSwap($("ugrid"),n,()=>{untRender();untLoad()})}
+$("uprev").onclick=()=>untShift(-1);
+$("unext").onclick=()=>untShift(1);
+$("utoday").onclick=()=>{
+  const d=new Date();if(d.getDay()===6||d.getDay()===0)d.setDate(d.getDate()+(d.getDay()===6?2:1));
+  const wk=weekStart(dkey(d)),dir=Math.sign(+wk-+UV.wk);
+  if(!dir){untPick(UV.who);return}
+  UV.wk=wk;UV.sig="";UV.rows=[];slideSwap($("ugrid"),dir,()=>{untRender();untLoad()});
+};
 $("uclose").onclick=untClose;
 /* ---- Dialog „Selbst eintragen“ ---- */
 const UM={who:null,k:"exam"};
@@ -1973,13 +1979,20 @@ function calShow(day){
 function calShift(n){
   if(CMODE==="w"){
     const s=pdate(CAL.sel);s.setDate(s.getDate()+7*n);CAL.sel=dkey(s);
-    const nm=new Date(s.getFullYear(),s.getMonth(),1),ch=+nm!==+CAL.month;CAL.month=nm;
-    calRender();calLoad(ch||true);return;
+    CAL.month=new Date(s.getFullYear(),s.getMonth(),1);
+  }else{
+    CAL.month=new Date(CAL.month.getFullYear(),CAL.month.getMonth()+n,1);
+    const s=pdate(CAL.sel);
+    if(s.getMonth()!==CAL.month.getMonth()||s.getFullYear()!==CAL.month.getFullYear())CAL.sel=dkey(CAL.month);
   }
-  CAL.month=new Date(CAL.month.getFullYear(),CAL.month.getMonth()+n,1);
-  const s=pdate(CAL.sel);
-  if(s.getMonth()!==CAL.month.getMonth()||s.getFullYear()!==CAL.month.getFullYear())CAL.sel=dkey(CAL.month);
-  calRender();calLoad(true);
+  slideSwap($("cgrid"),n,()=>{calRender();calLoad(true)});
+}
+/* „Heute“ im Kalender: Slide in Richtung von heute, wenn eine andere Woche/ein anderer Monat offen ist */
+function calToday(){
+  const t=new Date(),pos=d=>CMODE==="w"?+weekStart(dkey(d)):d.getFullYear()*12+d.getMonth();
+  const dir=Math.sign(pos(t)-pos(CMODE==="w"?pdate(CAL.sel):CAL.month));
+  CAL.month=new Date(t.getFullYear(),t.getMonth(),1);CAL.sel=dkey(t);
+  slideSwap($("cgrid"),dir,()=>{calRender();calLoad(true)});
 }
 $("calbtn").onclick=()=>calShow();
 $("upnext").onclick=ev=>{const it=ev.target.closest(".it");calShow(it&&it.dataset.day)};
@@ -1987,7 +2000,7 @@ addEventListener("resize",()=>{clearTimeout(upFit.t);upFit.t=setTimeout(upFit,15
 $("cback").onclick=()=>{goHome();upLoad()};
 $("cprev").onclick=()=>calShift(-1);
 $("cnext").onclick=()=>calShift(1);
-$("ctoday").onclick=calShow;
+$("ctoday").onclick=calToday;
 $("cmode").onclick=ev=>{const b=ev.target.closest("button");if(!b||b.dataset.m===CMODE)return;CMODE=b.dataset.m;try{localStorage.setItem("haushalt_calmode",CMODE)}catch(e){}
   const s=pdate(CAL.sel);CAL.month=new Date(s.getFullYear(),s.getMonth(),1);calRender();calLoad(true)};
 $("cadd").onclick=()=>calOpenEdit(null);
@@ -2331,11 +2344,17 @@ $("mshopw").onclick=()=>{
 function mealWeek(n){
   const old=MEAL.week||wstart(new Date()),nw=n===0?wstart(new Date()):addDays(old,7*n);
   const dir=nw>old?1:nw<old?-1:0;MEAL.week=nw;
-  const box=$("mdays"),go2=()=>{mealRender();mealLoad(true)};
-  if(!dir||matchMedia("(prefers-reduced-motion:reduce)").matches||!box.animate){go2();return}
-  /* Slide: alte Woche raus, neue Woche von der anderen Seite rein */
+  slideSwap($("mdays"),dir,()=>{mealRender();mealLoad(true)});
+}
+/* Slide wie im Essensplan: alter Inhalt raus, neuer von der anderen Seite rein.
+   go2 liest den aktuellen Zustand; tippt man schnell mehrmals, zeichnet der laufende Slide am Ende den neuesten Stand. */
+function slideSwap(box,dir,go2){
+  if(!dir||!box||matchMedia("(prefers-reduced-motion:reduce)").matches||!box.animate){go2();return}
+  if(box._sl){box._sl=go2;return}
+  box._sl=go2;
   box.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX("+(-dir*40)+"%)",opacity:0}],{duration:170,easing:"ease-in"}).onfinish=()=>{
-    go2();box.animate([{transform:"translateX("+(dir*40)+"%)",opacity:0},{transform:"translateX(0)",opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"});
+    const f=box._sl;f();
+    box.animate([{transform:"translateX("+(dir*40)+"%)",opacity:0},{transform:"translateX(0)",opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>{box._sl=null};
   };
 }
 /* Wischen auf den Tagen: nach links = nächste Woche, nach rechts = vorige */
@@ -2363,7 +2382,7 @@ function swipeNav(box,go,skip){
   const move=(x,y,e)=>{
     if(x0===null)return;dx=x-x0;const dy=y-y0;
     if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;
-    if(lock===1){if(e.cancelable)e.preventDefault();fx.style.transform="translateX("+dx*.5+"px)";fx.style.opacity=String(1-Math.min(Math.abs(dx)/700,.35))}
+    if(lock===1){if(e.cancelable)e.preventDefault();fx.style.transform="translateX("+dx*.6+"px)";fx.style.opacity=String(1-Math.min(Math.abs(dx)/600,.4))}
   };
   const end=()=>{
     if(x0===null)return;x0=null;mouse=false;
@@ -2391,7 +2410,7 @@ function swipeNav(box,go,skip){
   box.addEventListener("click",e=>{if(e.isTrusted&&Date.now()<until){e.stopPropagation();e.preventDefault()}},true);
 }
 swipeNav($("cgridwrap"),d=>calShift(d),"#cnav");
-swipeNav($("usheet"),d=>$(d>0?"unext":"uprev").click(),"#unav,#ugrab");
+swipeNav($("usheet"),d=>untShift(d),"#unav,#ugrab");
 $("mprev").onclick=()=>mealWeek(-1);
 $("mnext").onclick=()=>mealWeek(1);
 $("mtoday").onclick=()=>mealWeek(0);
