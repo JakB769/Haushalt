@@ -10,8 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.6">
+<meta name="app-version" content="2026-12-17.7">
 <style>
+/* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
+@font-face{font-family:"Outfit";font-style:normal;font-weight:100 400;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
   --text:#fff;
@@ -219,7 +221,22 @@ select option{color:#000}
 #cdaylist li{cursor:pointer;align-items:stretch}
 /* Stundenplan-Ansicht */
 #home .bar{position:relative}
-#setbtn{position:absolute;top:0;right:0;width:56px;min-width:56px;height:56px;min-height:56px;padding:0;justify-content:center;font-size:26px}
+#setbtn,#msgbtn{position:absolute;top:0;right:0;width:56px;min-width:56px;height:56px;min-height:56px;padding:0;justify-content:center;font-size:26px}
+#msgbtn{right:68px}
+#msgbtn .badge{position:absolute;top:-4px;right:-4px}
+#msgdlg textarea{font-size:20px;padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;outline:none;font-family:inherit;resize:none;min-height:96px}
+#msgdlg textarea:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
+#msgdlg label{font-size:15px;font-weight:700;color:var(--muted)}
+#msgcnt{font-size:13px;color:var(--muted);text-align:right;margin-top:-12px}
+#msglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#msglist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);background:rgba(255,255,255,.07);font-size:16px}
+#msglist li .dot{flex:none}
+#msgdlg p.fst{font-size:15px}
+#msglist li span.mt{flex:1;min-width:0;overflow-wrap:anywhere}
+#msglist li small{color:var(--muted);white-space:nowrap}
+#msglist li button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:4px 6px}
+#msglh{margin:0;font-size:15px;font-weight:700;color:var(--muted)}
+#msglh:empty{display:none}
 #untis{gap:16px}
 /* Auswahl-Ebene: links Jakob, rechts Simon, groß */
 #upick{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
@@ -549,7 +566,16 @@ textarea.field{resize:vertical}
   background:radial-gradient(70% 60% at 0% 0%,rgba(70,110,210,.30) 0%,transparent 70%),radial-gradient(70% 60% at 100% 100%,rgba(30,160,140,.22) 0%,transparent 70%),#111318;transition:background .6s}
 #wall.on{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;animation:fade .4s}
 .wl-l{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:0}
-#wclock{font-size:clamp(110px,17vw,240px);font-weight:200;letter-spacing:-5px;line-height:.9;font-variant-numeric:tabular-nums}
+#wclock{font-family:"Outfit",-apple-system,system-ui,sans-serif;font-size:clamp(120px,18vw,260px);font-weight:150;letter-spacing:-2px;line-height:.9;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  background:linear-gradient(180deg,#fff 30%,rgba(205,225,255,.78));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#wmsg{display:flex;flex-direction:column;gap:12px;margin-top:24px;min-width:0}
+#wmsg:empty{display:none}
+.wmsg{border-radius:var(--r-lg);padding:14px 20px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-left:5px solid var(--pc);animation:fade .5s}
+.wmsg .wm-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--muted)}
+.wmsg .wm-h b{color:var(--pc);font-size:18px}
+.wmsg .wm-t{font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#wall.night #wmsg{opacity:.45}
+#wall.night .wmsg{background:none;border-top:none;border-right:none;border-bottom:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:left}
 #wdate{font-size:clamp(24px,2.8vw,38px);font-weight:600;color:var(--muted);padding-left:6px}
 .wbox{border-radius:var(--r-lg);padding:20px 24px;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden}
 .wbox h4{margin:0;font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.9px}
@@ -658,6 +684,8 @@ textarea.field{resize:vertical}
   #wall.on{grid-template-columns:1fr;grid-template-rows:none;padding:max(22px,env(safe-area-inset-top)) 18px 30px;overflow:auto;align-content:start}
   .wl-b{grid-template-columns:1fr}
   #wall .wl-l{align-items:center;text-align:center}
+  #wall.on{grid-auto-rows:max-content}
+  #wmsg{width:100%;margin-top:16px}.wmsg{text-align:left}.wmsg .wm-t{font-size:20px}
   #wclock{font-size:min(26vw,120px)}
   #mdlg{align-items:flex-start;padding:10px}
   #mdlg .box{padding:16px;gap:9px}
@@ -747,6 +775,7 @@ textarea.field{resize:vertical}
 <div class="view on" id="home">
   <div class="bar">
     <div><h1>Haushalt</h1><div class="clock sub"></div></div>
+    <button class="pill" id="msgbtn" aria-label="Nachricht schicken">✉️<span class="badge" id="msgn"></span></button>
     <button class="pill" id="setbtn" aria-label="Einstellungen">⚙️</button>
   </div>
   <button class="glass" id="upnext" aria-label="Nächste Termine"><span class="items" id="upitems"></span><span class="go">›</span></button>
@@ -916,7 +945,7 @@ textarea.field{resize:vertical}
 
 <!-- Wandmodus -->
 <div id="wall">
-  <div class="wl-l"><div id="wclock"></div><div id="wdate"></div><div id="wschool"></div></div>
+  <div class="wl-l"><div id="wclock"></div><div id="wdate"></div><div id="wschool"></div><div id="wmsg"></div></div>
   <div class="wbox glass" id="wtoday"></div>
   <div class="wl-b">
     <div class="wbox glass wcard" id="wmeal"></div>
@@ -987,6 +1016,15 @@ textarea.field{resize:vertical}
   <label>Schlüssel<input class="field" id="ulkey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ABCD EFGH IJKL MNOP"></label></div>
   <details id="ulmore"><summary>Stattdessen iCal-Link</summary><input class="field" id="ulurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….webuntis.com/WebUntis/…"></details>
   <div class="btns"><button class="pill" id="uloff">Trennen</button><button class="pill" id="ulcancel">Abbrechen</button><button class="pill primary" id="ulsave">Verbinden</button></div></div></div>
+<div class="dlg" id="msgdlg"><div class="box glass">
+  <h2>✉️ Nachricht schicken</h2>
+  <label>Von wem?</label><div id="msgppl" class="ppl"></div>
+  <textarea id="msgtxt" maxlength="200" rows="3" placeholder="z. B. Bin um 18 Uhr zurück, Pizza ist im Kühlschrank"></textarea>
+  <div id="msgcnt"></div>
+  <p class="fst">Erscheint eine Stunde lang auf dem Bildschirmschoner.</p>
+  <div class="btns"><button class="pill" id="msgcancel">Abbrechen</button><button class="pill primary" id="msgsend">Senden</button></div>
+  <h3 id="msglh"></h3><ul id="msglist"></ul>
+</div></div>
 <div class="dlg" id="pindlg"><div class="box glass"><h2>Familien-PIN</h2><p id="pinmsg"></p><input id="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN"><button class="pill primary" id="pinok">Weiter</button></div></div>
 <div class="dlg" id="edlg"><div class="box glass">
   <h2 id="etitle">Neuer Termin</h2>
@@ -2493,9 +2531,55 @@ async function keepAwake(){
 setInterval(()=>{if(DEV.wall)keepAwake()},20000);
 function wallShow(){
   if(!isOn("settings")&&!isOn("home"))goHome();
-  show("wall");wallRender();upLoad();mealLoad();
-  clearInterval(wallT);wallT=setInterval(wallRender,15000);
+  show("wall");wallRender();upLoad();mealLoad();msgLoad();
+  clearInterval(wallT);wallT=setInterval(()=>{wallRender();msgLoad()},15000);
 }
+/* ===== Nachrichten für den Bildschirmschoner (1 Stunde sichtbar) ===== */
+const MSG={list:[],from:"",ok:true};
+try{MSG.from=localStorage.getItem("haushalt_msg_from")||""}catch(e){}
+const msgLive=()=>MSG.list.filter(m=>new Date(m.expires_at)>Date.now());
+async function msgLoad(){
+  if(!MSG.ok)return;
+  try{MSG.list=await api("wall_messages?select=id,sender,body,created_at,expires_at&order=created_at.desc&limit=20")||[]}
+  catch(e){if(/404|exist|wall_messages/i.test(e.message))MSG.ok=false;return}
+  msgBadge();if(isOn("wall"))wallMsgs();if(isOn("msgdlg"))msgList();
+}
+function msgBadge(){const n=msgLive().length,b=$("msgn");b.textContent=n||"";b.style.display=n?"":"none"}
+const msgWho=m=>{const p=PEOPLE.find(x=>x.id===m.sender);return p||{id:m.sender,n:m.sender,c:"#8fa3c0"}};
+function wallMsgs(){
+  const box=$("wmsg"),l=msgLive().slice(0,3);
+  const sig=l.map(m=>m.id+ago(m.created_at)).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  box.innerHTML=l.map(m=>{const p=msgWho(m);return'<div class="wmsg glass" style="--pc:'+p.c+'"><div class="wm-h">💬 <b>'+esc(p.n)+'</b> · '+ago(m.created_at)+'</div><div class="wm-t">'+esc(m.body)+'</div></div>'}).join("");
+}
+function msgList(){
+  const l=msgLive();$("msglh").textContent=l.length?"Gerade auf dem Bildschirmschoner":"";
+  const ul=$("msglist");ul.innerHTML="";
+  l.forEach(m=>{const li=document.createElement("li"),p=msgWho(m);
+    li.innerHTML=dot(p)+'<span class="mt"><b>'+esc(p.n)+':</b> '+esc(m.body)+'</span><small>noch '+Math.max(1,Math.ceil((new Date(m.expires_at)-Date.now())/6e4))+' Min.</small><button aria-label="Löschen">✕</button>';
+    li.querySelector("button").onclick=async()=>{try{await rpc("msg_del",{p_id:m.id});MSG.list=MSG.list.filter(x=>x.id!==m.id);msgList();msgBadge();if(isOn("wall"))wallMsgs();toast("Nachricht gelöscht")}catch(e){}};
+    ul.appendChild(li)});
+}
+function msgPpl(){personChips($("msgppl"),MSG.from,id=>{MSG.from=id;try{localStorage.setItem("haushalt_msg_from",id)}catch(e){}})}
+function msgCnt(){const n=$("msgtxt").value.length;$("msgcnt").textContent=n>150?(200-n)+" Zeichen übrig":""}
+function msgOpen(){
+  if(!MSG.ok){toast("Nachrichten sind noch nicht eingerichtet");return}
+  if(!active().some(p=>p.id===MSG.from))MSG.from=active().some(p=>p.id===DEV.me)?DEV.me:"";
+  msgPpl();$("msgtxt").value="";msgCnt();msgList();show("msgdlg");msgLoad();
+  setTimeout(()=>$("msgtxt").focus(),60);
+}
+async function msgSend(){
+  const t=$("msgtxt").value.trim();
+  if(!MSG.from){toast("Bitte auswählen, von wem");return}
+  if(!t){$("msgtxt").focus();return}
+  const b=$("msgsend");if(b.disabled)return;b.disabled=true;
+  try{await rpc("msg_add",{p_sender:MSG.from,p_body:t});hide("msgdlg");toast("Nachricht ist auf dem Bildschirmschoner");msgLoad()}catch(e){}
+  b.disabled=false;
+}
+$("msgbtn").onclick=msgOpen;
+$("msgcancel").onclick=()=>hide("msgdlg");
+$("msgsend").onclick=msgSend;
+$("msgtxt").oninput=msgCnt;
+$("msgtxt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();msgSend()}};
 function wallHide(){hide("wall");clearInterval(wallT);idleReset();if(isOn("home"))renderHome()}
 $("wall").onclick=wallHide;
 const wev=e=>'<div class="wev">'+dot(calP(e.person_id))+'<span class="tm2">'+(e.start_time?hm(e.start_time):"ganzt.")+'</span><span class="tt">'+esc(e.title)+'</span></div>';
@@ -2505,7 +2589,7 @@ function wallRender(){
   $("wall").classList.toggle("night",h>=22||h<6);
   $("wclock").textContent=pad(h)+":"+pad(d.getMinutes());
   $("wdate").textContent=WDL[d.getDay()]+", "+d.getDate()+". "+MN[d.getMonth()];
-  untTile();
+  untTile();wallMsgs();
   const night=h>=22||h<6;
   /* Termine der nächsten Tage, nach Tag gruppiert; nachts nur das Nächste */
   const up=CAL.up.filter(e=>e.day>tk||(e.day===tk&&(!e.start_time||hm(e.end_time||e.start_time)>=now))).slice(0,night?3:8);
@@ -2600,10 +2684,10 @@ function boot(){
     else if(isOn("frieda")){refresh();petLoad()}
     else if(!isOn("lights"))refresh();
   },5000);
-  upLoad();shopLoad();mealLoad();petLoad();
+  upLoad();shopLoad();mealLoad();petLoad();msgLoad();
   /* Rücksprung aus Kurzbefehle landet wieder auf der Licht-Seite */
   if(location.hash==="#licht"){history.replaceState(null,"",location.pathname+location.search);$("litbtn").click()}
-  setInterval(()=>{if(document.hidden)return;upLoad();if(!isOn("shop"))shopLoad();if(isOn("home"))renderHome();if(isOn("frieda"))friRender();if(isOn("wall")||isOn("home"))mealLoad()},60000);
+  setInterval(()=>{if(document.hidden)return;upLoad();if(!isOn("shop"))shopLoad();if(isOn("home"))renderHome();if(isOn("frieda"))friRender();if(isOn("wall")||isOn("home"))mealLoad();msgLoad()},60000);
   document.addEventListener("visibilitychange",()=>{keepAwake();if(!document.hidden){refresh();checkUpdate();shopLoad()}});
   idleReset();keepAwake();
   checkUpdate();setInterval(()=>{if(!document.hidden)checkUpdate()},300000);
