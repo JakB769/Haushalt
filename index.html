@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.9">
+<meta name="app-version" content="2026-12-17.10">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -696,6 +696,8 @@ textarea.field{resize:vertical}
   .wl-b{grid-template-columns:1fr}
   #wall .wl-l{align-items:center;text-align:center}
   #wall.on{grid-auto-rows:max-content}
+  #wall .wl-b{grid-template-columns:1fr 1fr;gap:12px}#wdran{grid-column:1/-1}.wcard .wbig{font-size:21px}
+  #wall .wtap{position:static;grid-column:1/-1}
   #wmsg{width:100%;margin-top:16px}.wmsg{text-align:left}.wmsg .wm-t{font-size:20px}
   #wclock{font-size:min(26vw,120px)}
   #mdlg{align-items:flex-start;padding:10px}
@@ -776,6 +778,25 @@ textarea.field{resize:vertical}
   .p.sm{padding:38px 12px;font-size:30px}
   #flog li,#flogp li{font-size:21px}
   .list li{font-size:20px;min-height:56px}
+}
+/* Handy quer: wenig Höhe, deshalb kleinere Uhr und scrollbar statt gequetscht */
+@media (orientation:landscape) and (max-height:500px){
+  #wall.on{grid-template-rows:none;grid-auto-rows:max-content;align-content:start;overflow-y:auto;gap:14px 20px;
+    padding:14px max(22px,env(safe-area-inset-right)) 34px max(22px,env(safe-area-inset-left))}
+  #wall .wl-l,#wall .wbox{min-height:auto}
+  #wall .wl-l{justify-content:flex-start}
+  #wclock{font-size:min(30vh,120px);letter-spacing:-2px}
+  #wdate{font-size:19px}
+  #wschool{margin-top:8px;gap:4px}#wschool .sc{font-size:17px;gap:8px}#wschool .sc i{width:10px;height:10px}
+  #wmsg{margin-top:10px;gap:8px}.wmsg{padding:10px 14px 12px}.wmsg .wm-h{font-size:13px}.wmsg .wm-h b{font-size:15px}.wmsg .wm-t{font-size:18px}
+  .wbox{padding:14px 18px;gap:8px;border-radius:22px}
+  .wbox h4{font-size:12px}
+  .wev{font-size:18px;gap:10px}.wday{font-size:12px}.wnone{font-size:16px}
+  .wl-b{gap:14px}
+  .wcard .wbig{font-size:20px}.wcard .wsm{font-size:14px}
+  .wdr div{font-size:17px}.wdr div small{font-size:14px}
+  .wtap{position:static;grid-column:1/-1;bottom:auto}
+  #wall.night.on{align-content:center}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
