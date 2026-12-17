@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.11">
+<meta name="app-version" content="2026-12-17.12">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -1029,6 +1029,8 @@ textarea.field{resize:vertical}
         <div class="dsec"><h3>🖼️ Wandmodus</h3><p>Für das Tablet an der Wand: nach einer Pause erscheinen Uhr, Termine, Essen und wer dran ist. Nachts (22–6 Uhr) gedimmt, der Bildschirm bleibt an. Am iPad zusätzlich: Einstellungen › Anzeige &amp; Helligkeit › Automatische Sperre › Nie.</p>
           <div class="swrow">Wandmodus an<input type="checkbox" class="swi" id="swall" role="switch"></div>
           <div class="swrow">Nach<select id="swmin"><option value="1">1 Minute</option><option value="2">2 Minuten</option><option value="5">5 Minuten</option><option value="10">10 Minuten</option></select></div>
+          <div class="swrow">Vollbild ohne Statusleiste<input type="checkbox" class="swi" id="swfull" role="switch"></div>
+          <p id="swfullhint">Blendet Uhr, WLAN und Akku oben aus, sobald man den Bildschirm berührt (geht in Safari, nicht in jeder Home-Bildschirm-App).</p>
           <button class="pill wide" id="swshow">Jetzt ansehen</button></div>
         <div class="dsec"><h3>🔔 Erinnerungen</h3><p id="spst"></p>
           <div class="swrow">Ich bin<select id="sme"></select></div>
@@ -2116,7 +2118,7 @@ function personButtons(box,fn){
 }
 /* Geräte-Einstellungen: bleiben nur auf diesem Gerät */
 const DKEY="haushalt_device_v1";
-let DEV={wall:false,wallMin:2,ha:"",hat:"",me:"",push:{termine:true,frieda:true,essen:true}};
+let DEV={wall:false,wallMin:2,full:true,ha:"",hat:"",me:"",push:{termine:true,frieda:true,essen:true}};
 try{const x=JSON.parse(localStorage.getItem(DKEY)||"null");if(x)DEV=Object.assign(DEV,x)}catch(e){}
 const saveDev=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DEV))}catch(e){}};
 
@@ -2521,7 +2523,7 @@ $("spbtn").onclick=pushToggle;
 
 /* ===== Einstellungen „Dieses Gerät“ ===== */
 function devRender(){
-  $("swall").checked=!!DEV.wall;$("swmin").value=String(DEV.wallMin);
+  $("swall").checked=!!DEV.wall;$("swfull").checked=DEV.full!==false;$("swmin").value=String(DEV.wallMin);
   $("sme").innerHTML='<option value="">Familientablet (alle Termine)</option>'+active().map(p=>'<option value="'+esc(p.id)+'">'+esc(p.n)+'</option>').join("");
   $("sme").value=active().some(p=>p.id===DEV.me)?DEV.me:"";
   $("spt").checked=DEV.push.termine!==false;$("spf").checked=DEV.push.frieda!==false;$("spe").checked=DEV.push.essen!==false;
@@ -2531,6 +2533,15 @@ function devRender(){
 $("swall").onchange=()=>{DEV.wall=$("swall").checked;saveDev();idleReset();keepAwake();toast(DEV.wall?"Wandmodus an":"Wandmodus aus")};
 $("swmin").onchange=()=>{DEV.wallMin=+$("swmin").value||2;saveDev();idleReset()};
 $("swshow").onclick=wallShow;
+$("swfull").onchange=()=>{DEV.full=$("swfull").checked;saveDev();if(DEV.full)goFull();else if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)};
+/* Vollbild im Wandmodus: versteckt die Statusleiste (Uhr, WLAN, Akku). Braucht eine Berührung, daher bei jedem Tippen erneut versuchen. */
+const fsOk=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function goFull(){
+  if(!DEV.wall||DEV.full===false||!fsOk()||document.fullscreenElement||document.webkitFullscreenElement)return;
+  const el=document.documentElement;
+  try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+addEventListener("pointerup",goFull,{passive:true,capture:true});
 $("sme").onchange=()=>{DEV.me=$("sme").value;saveDev();pushSync()};
 [["spt","termine"],["spf","frieda"],["spe","essen"]].forEach(([id,k])=>$(id).onchange=()=>{DEV.push[k]=$(id).checked;saveDev();pushSync()});
 $("sha").onchange=()=>{DEV.ha=$("sha").value.trim();saveDev()};
