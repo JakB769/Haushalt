@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.7">
+<meta name="app-version" content="2026-12-17.8">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 400;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -233,8 +233,19 @@ select option{color:#000}
 #msglist li .dot{flex:none}
 #msgdlg p.fst{font-size:15px}
 #msglist li span.mt{flex:1;min-width:0;overflow-wrap:anywhere}
-#msglist li small{color:var(--muted);white-space:nowrap}
+#msglist li small{color:var(--muted);white-space:nowrap;text-align:right;line-height:1.35}
 #msglist li button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:4px 6px}
+#msgdur{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#msgdur>div{display:flex;flex-direction:column;gap:4px}
+#msgdur b{font-size:17px}
+#msgdur small{font-size:14px;color:var(--muted)}
+.wheel{position:relative;width:170px;height:120px;flex-shrink:0;border-radius:var(--r-md);background:rgba(0,0,0,.18);border:1px solid var(--stroke);overflow:hidden}
+.wheel::before{content:"";position:absolute;left:6px;right:6px;top:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:var(--shine);pointer-events:none}
+.wheel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,22,28,.85),transparent 38%,transparent 62%,rgba(20,22,28,.85))}
+.wh-in{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;padding:40px 0;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.wh-in::-webkit-scrollbar{display:none}
+.wh-in div{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;font-weight:600;color:rgba(255,255,255,.45);cursor:pointer;font-variant-numeric:tabular-nums;transition:color .15s}
+.wh-in div.on{color:#fff;font-size:21px;font-weight:800}
 #msglh{margin:0;font-size:15px;font-weight:700;color:var(--muted)}
 #msglh:empty{display:none}
 #untis{gap:16px}
@@ -1021,7 +1032,7 @@ textarea.field{resize:vertical}
   <label>Von wem?</label><div id="msgppl" class="ppl"></div>
   <textarea id="msgtxt" maxlength="200" rows="3" placeholder="z. B. Bin um 18 Uhr zurück, Pizza ist im Kühlschrank"></textarea>
   <div id="msgcnt"></div>
-  <p class="fst">Erscheint eine Stunde lang auf dem Bildschirmschoner.</p>
+  <div id="msgdur"><div><b>Wie lange anzeigen?</b><small id="msgdurhint"></small></div><div class="wheel"><div class="wh-in" id="msgwheel"></div></div></div>
   <div class="btns"><button class="pill" id="msgcancel">Abbrechen</button><button class="pill primary" id="msgsend">Senden</button></div>
   <h3 id="msglh"></h3><ul id="msglist"></ul>
 </div></div>
@@ -2549,13 +2560,31 @@ const msgWho=m=>{const p=PEOPLE.find(x=>x.id===m.sender);return p||{id:m.sender,
 function wallMsgs(){
   const box=$("wmsg"),l=msgLive().slice(0,3);
   const sig=l.map(m=>m.id+ago(m.created_at)).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=l.map(m=>{const p=msgWho(m);return'<div class="wmsg glass" style="--pc:'+p.c+'"><div class="wm-h">💬 <b>'+esc(p.n)+'</b> · '+ago(m.created_at)+'</div><div class="wm-t">'+esc(m.body)+'</div></div>'}).join("");
+  box.innerHTML=l.map(m=>{const p=msgWho(m);return'<div class="wmsg glass" style="--pc:'+p.c+'"><div class="wm-h">💬 <b>'+esc(p.n)+'</b> · '+(dkey(new Date(m.created_at))===dkey(new Date())?hhmm(m.created_at)+" Uhr · "+ago(m.created_at):ago(m.created_at))+'</div><div class="wm-t">'+esc(m.body)+'</div></div>'}).join("");
 }
+/* Anzeigedauer: 1–23 Stunden, dann 1–7 Tage (Wert in Stunden) */
+const MSGDUR=[...Array(23)].map((_,i)=>i+1).concat([...Array(7)].map((_,i)=>(i+1)*24));
+const durTxt=h=>h<24?h+(h===1?" Stunde":" Stunden"):h/24+(h===24?" Tag":" Tage");
+const durShort=h=>h<24?h+" Std.":h/24+(h===24?" Tag":" Tage");
+MSG.h=1;try{MSG.h=+localStorage.getItem("haushalt_msg_h")||1}catch(e){}
+if(!MSGDUR.includes(MSG.h))MSG.h=1;
+function msgDurHint(){const e=new Date(Date.now()+MSG.h*36e5);$("msgdurhint").textContent="bis "+(dkey(e)===dkey(new Date())?"":dayWord(dkey(e))+" ")+hhmm(e)+" Uhr"}
+function msgWheel(){
+  const w=$("msgwheel");
+  if(!w.children.length){
+    MSGDUR.forEach(h=>{const d=document.createElement("div");d.textContent=durShort(h);d.dataset.h=h;d.onclick=()=>w.scrollTo({top:MSGDUR.indexOf(h)*40,behavior:"smooth"});w.appendChild(d)});
+    let t=0;w.addEventListener("scroll",()=>{msgWheelMark();clearTimeout(t);t=setTimeout(()=>{const h=MSGDUR[Math.max(0,Math.min(MSGDUR.length-1,Math.round(w.scrollTop/40)))];MSG.h=h;try{localStorage.setItem("haushalt_msg_h",h)}catch(e){}msgDurHint()},120)},{passive:true});
+  }
+  w.scrollTop=MSGDUR.indexOf(MSG.h)*40;msgWheelMark();msgDurHint();
+}
+function msgWheelMark(){const w=$("msgwheel"),i=Math.round(w.scrollTop/40);[...w.children].forEach((d,j)=>d.classList.toggle("on",j===i))}
+function msgWhen(ts){const d=new Date(ts);return dkey(d)===dkey(new Date())?hhmm(ts)+" Uhr":ago(ts)}
+function msgLeft(m){const mi=Math.max(1,Math.ceil((new Date(m.expires_at)-Date.now())/6e4));return mi<60?mi+" Min.":mi<1440?Math.round(mi/60)+" Std.":Math.round(mi/1440)+(mi<2160?" Tag":" Tage")}
 function msgList(){
   const l=msgLive();$("msglh").textContent=l.length?"Gerade auf dem Bildschirmschoner":"";
   const ul=$("msglist");ul.innerHTML="";
   l.forEach(m=>{const li=document.createElement("li"),p=msgWho(m);
-    li.innerHTML=dot(p)+'<span class="mt"><b>'+esc(p.n)+':</b> '+esc(m.body)+'</span><small>noch '+Math.max(1,Math.ceil((new Date(m.expires_at)-Date.now())/6e4))+' Min.</small><button aria-label="Löschen">✕</button>';
+    li.innerHTML=dot(p)+'<span class="mt"><b>'+esc(p.n)+':</b> '+esc(m.body)+'</span><small>'+msgWhen(m.created_at)+'<br>noch '+msgLeft(m)+'</small><button aria-label="Löschen">✕</button>';
     li.querySelector("button").onclick=async()=>{try{await rpc("msg_del",{p_id:m.id});MSG.list=MSG.list.filter(x=>x.id!==m.id);msgList();msgBadge();if(isOn("wall"))wallMsgs();toast("Nachricht gelöscht")}catch(e){}};
     ul.appendChild(li)});
 }
@@ -2564,7 +2593,7 @@ function msgCnt(){const n=$("msgtxt").value.length;$("msgcnt").textContent=n>150
 function msgOpen(){
   if(!MSG.ok){toast("Nachrichten sind noch nicht eingerichtet");return}
   if(!active().some(p=>p.id===MSG.from))MSG.from=active().some(p=>p.id===DEV.me)?DEV.me:"";
-  msgPpl();$("msgtxt").value="";msgCnt();msgList();show("msgdlg");msgLoad();
+  msgPpl();$("msgtxt").value="";msgCnt();msgList();show("msgdlg");msgWheel();msgLoad();
   setTimeout(()=>$("msgtxt").focus(),60);
 }
 async function msgSend(){
@@ -2572,7 +2601,7 @@ async function msgSend(){
   if(!MSG.from){toast("Bitte auswählen, von wem");return}
   if(!t){$("msgtxt").focus();return}
   const b=$("msgsend");if(b.disabled)return;b.disabled=true;
-  try{await rpc("msg_add",{p_sender:MSG.from,p_body:t});hide("msgdlg");toast("Nachricht ist auf dem Bildschirmschoner");msgLoad()}catch(e){}
+  try{await rpc("msg_add",{p_sender:MSG.from,p_body:t,p_hours:MSG.h});hide("msgdlg");toast("Nachricht ist "+durTxt(MSG.h)+" auf dem Bildschirmschoner");msgLoad()}catch(e){}
   b.disabled=false;
 }
 $("msgbtn").onclick=msgOpen;
