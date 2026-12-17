@@ -178,12 +178,28 @@ async function mobileRows(person: string, u: string, from: string, to: string): 
 
 const addDays = (k: string, n: number) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
+const NETERR = /error sending request|Connection reset|connection refused|tcp connect|timed out|dns error/i;
+const REGIONS = ["us-east-1", "us-west-1", "ap-southeast-1", "ca-central-1"];
+async function viaOtherRegion(person: string): Promise<Record<string, unknown> | null> {
+  for (const reg of REGIONS) {
+    try {
+      const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/webuntis?forceFunctionRegion=${reg}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ person, hop: true }), signal: AbortSignal.timeout(60000) });
+      const j = await r.json().catch(() => null);
+      const x = j?.[person];
+      if (x && !x.fehler) return { ...x, region: reg };
+      if (x?.fehler && !NETERR.test(String(x.fehler))) return x;  // echter Fehler (z. B. Schlüssel falsch), nicht weiter probieren
+    } catch { /* nächste Region */ }
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || (() => { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return k.default || Object.values(k)[0]; } catch { return ""; } })();
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, key as string);
-  let only = "";
-  try { only = String((await req.json())?.person || ""); } catch { /* leerer Aufruf vom Cron */ }
+  let only = "", hop = false;
+  try { const b = await req.json(); only = String(b?.person || ""); hop = !!b?.hop; } catch { /* leerer Aufruf vom Cron */ }
 
   let q = sb.from("untis_feeds").select("person_id,url");
   if (only) q = q.eq("person_id", only);
@@ -214,7 +230,14 @@ Deno.serve(async (req) => {
       await sb.from("untis_feeds").update({ ...n, last_sync: new Date().toISOString(), last_error: null }).eq("person_id", f.person_id);
       result[f.person_id] = n;
     } catch (e) {
-      const msg = String((e as Error).message || e).slice(0, 200);
+      let msg = String((e as Error).message || e).slice(0, 200);
+      // WebUntis lässt manche Rechenzentren nicht verbinden (Connection reset, seit 17.12. die EU-Regionen).
+      // Dann dieselbe Funktion in einer anderen Region laufen lassen; die schreibt selbst Daten und Status.
+      if (!hop && NETERR.test(msg)) {
+        const r2 = await viaOtherRegion(f.person_id);
+        if (r2) { result[f.person_id] = r2; continue; }
+        msg = "WebUntis nimmt gerade keine Verbindung an (auch nicht aus anderen Regionen): " + msg.slice(0, 120);
+      }
       await sb.from("untis_feeds").update({ last_sync: new Date().toISOString(), last_error: msg }).eq("person_id", f.person_id);
       result[f.person_id] = { fehler: msg };
     }
