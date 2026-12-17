@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.2">
+<meta name="app-version" content="2026-12-17.3">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -179,6 +179,14 @@ select option{color:#000}
 #upnext{display:none;align-items:center;gap:14px;padding:12px 18px;border-radius:var(--r-md);text-align:left;color:var(--text);font-size:17px}
 #upnext.on{display:flex}
 #upnext .ic{font-size:26px}
+/* Startseite: wann Jakob und Simon Schule haben */
+#uschool{display:none;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 16px;border-radius:var(--r-md);text-align:left;color:var(--text);font-size:17px}
+#uschool.on{display:flex}
+#uschool .sc{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600;min-width:0}
+#uschool .sc i{width:10px;height:10px;border-radius:50%;background:var(--pc);flex-shrink:0}
+#uschool .sc small{color:var(--muted);font-weight:500}
+#uschool .sc b{font-variant-numeric:tabular-nums}
+@media (max-width:760px){#uschool{font-size:14px;padding:8px 10px;gap:6px}#uschool .sc{padding:5px 10px;flex:1 1 100%}}
 #upnext .items{display:flex;gap:8px 10px;flex-wrap:wrap;overflow:hidden;min-width:0;flex:1}
 #upnext .it{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--hairline);white-space:nowrap;font-weight:600}
 #upnext .it small{color:var(--muted);font-weight:500;flex-shrink:0}
@@ -718,6 +726,7 @@ textarea.field{resize:vertical}
     <div><h1>Haushalt</h1><div class="clock sub"></div></div>
     <button class="pill" id="setbtn" aria-label="Einstellungen">⚙️</button>
   </div>
+  <button class="glass" id="uschool" aria-label="Schulzeiten"></button>
   <button class="glass" id="upnext" aria-label="Nächste Termine"><span class="items" id="upitems"></span><span class="go">›</span></button>
   <div id="tiles">
     <button class="tile glass" id="chobtn"><span class="ti">🧹</span><span class="tn">Haushalt</span><span class="ts" id="ts-cho"></span></button>
@@ -1378,7 +1387,12 @@ function untPeople(){
 }
 async function untNextLoad(){
   if(!PIN||UNT.missing){UNT.nextAt="";return}
-  try{const r=await api("untis_events?select=person_id,title,day&kind=eq.exam&day=gte."+dkey(new Date())+"&order=day.asc&limit=1");UNT.next=r[0]||null;untTile()}
+  const from=dkey(new Date()),to=dkey(new Date(Date.now()+21*864e5));
+  try{
+    const[r,les]=await Promise.all([api("untis_events?select=person_id,title,day&kind=eq.exam&day=gte."+from+"&order=day.asc&limit=1"),
+      api("untis_events?select=person_id,title,day,start_time,end_time,kind,info&day=gte."+from+"&day=lte."+to+"&kind=in.(lesson,exam,event)&order=day.asc,start_time.asc&limit=3000")]);
+    UNT.next=r[0]||null;UNT.les=les;untTile();
+  }
   catch(e){if(NOTSET(e))UNT.missing=true}
 }
 function untTile(){
@@ -1386,6 +1400,27 @@ function untTile(){
   const hk=dkey(new Date())+new Date().getHours();if(UNT.nextAt!==hk){UNT.nextAt=hk;untNextLoad()}
   const x=UNT.next,ex=x&&{title:x.title,day:x.day};
   el.innerHTML=ex?"📝 <b>"+esc(ex.title.replace(/^📝 /,""))+"</b> "+dayWord(ex.day):untPeople().map(p=>esc(p.n)).join(" · ")||"WebUntis";
+  untSchool();
+}
+/* nächster Schultag pro Person: Beginn bis Ende (heute, solange die Schule noch nicht aus ist) */
+function untSchool(){
+  const box=$("uschool");if(!box)return;
+  const now=new Date(),today=dkey(now),nowt=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const out=[];
+  untPeople().forEach(p=>{
+    const rows=(UNT.les||[]).filter(r=>r.person_id===p.id);if(!rows.length)return;
+    const man=untManual(p.id).filter(m=>m.kind==="cancel");
+    const off=(r)=>man.some(m=>m.day===r.day&&(!m.start_time||(r.start_time<(m.end_time||m.start_time)&&(r.end_time||r.start_time)>m.start_time)));
+    const by={};rows.filter(r=>r.start_time&&r.kind!=="event"&&!off(r)).forEach(r=>{const d=by[r.day]||(by[r.day]={a:"9",b:"0"});const a=hm(r.start_time),b=hm(r.end_time||r.start_time);if(a<d.a)d.a=a;if(b>d.b)d.b=b});
+    const day=Object.keys(by).sort().find(k=>k>today||(k===today&&by[k].b>nowt));
+    const hol=rows.find(r=>untIsHol(r)&&r.day===today);
+    let txt;
+    if(hol&&(!day||day>today)){const[ic]=untHoliday(hol.title);txt=ic+" "+esc(hol.title)+((hol.info||"").replace(/^🌴 ?/,"")?" <small>"+esc(hol.info.replace(/^🌴 ?/,""))+"</small>":"")}
+    else if(day){const w=day===today?"heute":dayWord(day).replace(/^Morgen$/,"morgen");const z=t=>t.replace(/^0/,"");txt="<small>"+w+"</small> <b>"+z(by[day].a)+"–"+z(by[day].b)+"</b>"}
+    else return;
+    out.push('<span class="sc" style="--pc:'+p.c+'"><i></i>🏫 '+esc(p.n)+' '+txt+'</span>');
+  });
+  box.innerHTML=out.join("");box.classList.toggle("on",!!out.length);
 }
 async function untOpen(){
   if(!Object.keys(UNT.st).length)await untStatus();
@@ -1537,6 +1572,7 @@ function untShort(t){
   return s.length>=2?s:(w[0].length<=7?w[0]:w[0].slice(0,3).toUpperCase());
 }
 $("untbtn").onclick=untOpen;
+$("uschool").onclick=untOpen;
 $("uback").onclick=goHome;
 $("uprev").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()-7);UV.sig="";UV.rows=[];untRender();untLoad()};
 $("unext").onclick=()=>{UV.wk=new Date(UV.wk.getFullYear(),UV.wk.getMonth(),UV.wk.getDate()+7);UV.sig="";UV.rows=[];untRender();untLoad()};
