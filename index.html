@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.17">
+<meta name="app-version" content="2026-12-17.18">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -2738,7 +2738,22 @@ $("msgcancel").onclick=()=>hide("msgdlg");
 $("msgsend").onclick=msgSend;
 $("msgtxt").oninput=msgCnt;
 $("msgtxt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();msgSend()}};
-function wallHide(){hide("wall");clearInterval(wallT);idleReset();if(isOn("home"))renderHome()}
+function wallHide(){
+  const w=$("wall");if(w._out)return;
+  clearInterval(wallT);idleReset();if(isOn("home"))renderHome();
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!w.animate){hide("wall");return}
+  /* Übergang: Bildschirmschoner zoomt sanft auf und blendet aus, darunter gleitet die Startseite
+     Stück für Stück hoch (Kopf, Termine, dann die Kacheln nacheinander) */
+  w._out=true;
+  const v=document.querySelector(".view.on"),parts=[];
+  if(v)for(const c of v.children){if(c.id==="tiles")parts.push(...c.children);else if(c.offsetParent!==null)parts.push(c)}
+  parts.forEach((el,i)=>el.animate([{transform:"translateY(28px) scale(.96)",opacity:0},{transform:"none",opacity:1}],
+    {duration:480,delay:90+Math.min(i,10)*35,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+  const wa=w.animate([{opacity:1,transform:"scale(1)",filter:"blur(0)"},{opacity:0,transform:"scale(1.08)",filter:"blur(8px)"}],
+    {duration:380,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  wa.onfinish=()=>{hide("wall");wa.cancel();w._out=false};
+  w.style.pointerEvents="none";setTimeout(()=>{w.style.pointerEvents=""},400);
+}
 $("wall").onclick=wallHide;
 const wev=e=>'<div class="wev">'+dot(calP(e.person_id))+'<span class="tm2">'+(e.start_time?hm(e.start_time):"ganzt.")+'</span><span class="tt">'+esc(e.title)+'</span></div>';
 function wallRender(){
