@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.5">
+<meta name="app-version" content="2026-12-17.6">
 <style>
 /* ===== Grundlagen & Liquid-Glass-Variablen ===== */
 :root{
@@ -400,6 +400,27 @@ select option{color:#000}
 #cfts{flex:1;min-width:0;font-size:19px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--stroke);background:rgba(0,0,0,.18);color:#fff;font-family:inherit;color-scheme:dark;outline:none}
 #cfts:focus{border-color:rgba(255,255,255,.6);box-shadow:0 0 0 4px rgba(61,139,255,.35)}
 #cfhint{font-size:15px;min-height:18px;color:#ffbf2e}
+/* Eigener Nachtragen-Dialog: Was (vorausgewählt), Wer, Wann */
+.nabtn{width:100%;justify-content:center;margin-top:2px}
+#nadlg .box{gap:12px}
+#nadlg label{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;flex-direction:column;gap:6px}
+#natask{width:100%;text-transform:none;letter-spacing:0;font-size:19px}
+#nadlg .wrow{display:flex;gap:10px}
+#nats{flex:1;min-width:0;font-size:19px;padding:12px 14px;border-radius:var(--r-sm);color-scheme:dark}
+#nahint{font-size:15px;color:#ffbf2e}
+#nahint:empty{display:none}
+#nadlg .ppl button{padding:12px 18px;font-size:18px}
+@media (max-width:560px){
+  #nadlg{align-items:flex-start;padding:10px}
+  #nadlg .box{padding:16px;gap:9px;border-radius:26px}
+  #nadlg h2{font-size:21px}
+  #nadlg label{font-size:12px;gap:4px}
+  #natask{min-height:44px;font-size:16px}
+  #nats{font-size:16px;padding:9px 12px}
+  #nadlg .wrow .pill{min-height:44px;padding:0 14px;font-size:16px}
+  #nadlg .ppl button{padding:8px 13px;font-size:15px}
+  #nadlg .btns .pill{min-height:46px;font-size:16px}
+}
 
 /* ===== Einstellungen ===== */
 #sbody{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:18px;align-items:start;min-height:0;padding:4px;margin:-4px auto;width:min(1280px,100%)}
@@ -784,6 +805,7 @@ textarea.field{resize:vertical}
     <div class="panel glass rp">
       <p class="hint">Wer hat's gemacht?</p>
       <div id="who"></div>
+      <button class="pill nabtn" id="nabtn">🕓 Nachtragen</button>
       <div class="row"><p class="hint">Zuletzt</p><button class="pill" id="undo">↩ Rückgängig</button></div>
       <ul class="list" id="list"></ul>
       <button class="pill wide" id="allbtn">Alle Einträge</button>
@@ -872,7 +894,7 @@ textarea.field{resize:vertical}
   </div>
   <div class="setup" id="fmsg"></div>
   <div id="fgrid">
-    <div class="panel glass" id="fgp"><p class="hint">Zuletzt Gassi</p><div class="big" id="fgn"></div><div class="fst" id="fgl"></div><div class="fh">Wer war mit ihr draußen?</div><div class="pbs" id="fgb"></div></div>
+    <div class="panel glass" id="fgp"><p class="hint">Zuletzt Gassi</p><div class="big" id="fgn"></div><div class="fst" id="fgl"></div><div class="fh">Wer war mit ihr draußen?</div><div class="pbs" id="fgb"></div><button class="pill nabtn" id="fnabtn">🕓 Nachtragen</button></div>
     <div class="panel glass" id="flogp"><p class="hint">Gassi · letzte 7 Tage</p><ul class="list" id="flog"></ul></div>
   </div>
 </div>
@@ -984,6 +1006,14 @@ textarea.field{resize:vertical}
   <label>Wer kocht?</label><div id="mppl" class="ppl"></div>
   <label>Zutaten (eine pro Zeile oder mit Komma)<textarea class="field" id="ming" rows="3" maxlength="600" placeholder="Nudeln, Faschiertes, Tomaten"></textarea></label>
   <div class="btns"><button class="pill warn" id="mdel">🗑️</button><button class="pill" id="mtoshop">🛒 Auf Liste</button><button class="pill" id="mcancel">Abbrechen</button><button class="pill primary" id="msave">Speichern</button></div>
+</div></div>
+<div class="dlg" id="nadlg"><div class="box glass">
+  <h2>🕓 Nachtragen</h2>
+  <label>Was?<select id="natask"></select></label>
+  <label>Wer?</label><div id="nappl" class="ppl"></div>
+  <label for="nats">Wann?</label><div class="wrow"><input id="nats" type="datetime-local" step="900"><button class="pill" id="nanow" type="button">Jetzt</button></div>
+  <div id="nahint"></div>
+  <div class="btns"><button class="pill" id="nacancel">Abbrechen</button><button class="pill primary" id="nasave">Eintragen</button></div>
 </div></div>
 <div id="conn">⚠ Keine Verbindung</div>
 <div id="toast" class="glass"></div>
@@ -2270,6 +2300,34 @@ function friButtons(){
     const ts=pickedTs();if(dupe("gassi",p.id,ts)){toast("Ist schon eingetragen");return}rpc("add_entry",{p_task:"gassi",p_person:p.id,p_ts:ts.toISOString()}).then(()=>{toast("Gassi eingetragen");return refresh(true)}).then(friRender).catch(()=>{});
   },true)});
 }
+/* ===== Nachtragen-Dialog: Aufgabe des aktuellen Fensters ist vorausgewählt ===== */
+const NA={t:"",p:"",after:null};
+function naPeople(){personChips($("nappl"),NA.p,id=>NA.p=NA.p===id?"":id)}
+function naHint(){const v=$("nats").value,d=v?new Date(v):null;$("nahint").textContent=d&&d>new Date()?"Zukunft geht nicht — bitte eine frühere Zeit wählen":""}
+function openNach(tid,after){
+  NA.t=tid;NA.p="";NA.after=after;
+  $("natask").innerHTML=tasks().map(t=>'<option value="'+esc(t.id)+'">'+esc(t.e+" "+t.n)+'</option>').join("");
+  $("natask").value=tid;
+  const n=q15(new Date());$("nats").max=dtl(n);$("nats").value=dtl(n);naHint();
+  naPeople();show("nadlg");
+}
+function saveNach(){
+  if(!NA.p){toast("Bitte wählen, wer es gemacht hat");return}
+  const v=$("nats").value,ts=v?new Date(v):null;
+  if(!ts||isNaN(ts)){toast("Bitte Datum und Uhrzeit wählen");return}
+  if(ts>new Date()){toast("Zukunft geht nicht");return}
+  const tid=$("natask").value,p=person(NA.p),t=task(tid),after=NA.after;
+  if(dupe(tid,p.id,ts)){toast("Ist schon eingetragen");return}
+  hide("nadlg");
+  rpc("add_entry",{p_task:tid,p_person:p.id,p_ts:ts.toISOString()}).then(()=>{toast(p.n+" — "+t.n+" nachgetragen ("+fmt(ts)+")");return refresh(true)}).then(()=>{if(after)after(ts)}).catch(()=>{});
+}
+$("natask").onchange=()=>NA.t=$("natask").value;
+$("nats").oninput=naHint;
+$("nanow").onclick=()=>{$("nats").value=dtl(q15(new Date()));naHint()};
+$("nacancel").onclick=()=>hide("nadlg");
+$("nasave").onclick=saveNach;
+$("nabtn").onclick=()=>openNach(cur,ts=>{if(!isOn("detail"))return;fillMonths();if(NA.t===cur)$("month").value=mkey(ts);renderDetail(true)});
+$("fnabtn").onclick=()=>openNach("gassi",()=>friRender());
 $("fribtn").onclick=()=>{go("frieda");friButtons();friRender()};
 $("fback").onclick=goHome;
 
