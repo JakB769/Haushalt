@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-17.14">
+<meta name="app-version" content="2026-12-17.15">
 <style>
 /* Uhr im Bildschirmschoner: Outfit (SIL Open Font License), lokal mitgeliefert */
 @font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
@@ -862,7 +862,8 @@ textarea.field{resize:vertical}
   #lwgrid .scene{min-height:0;justify-content:center}
   /* Frida: Gassi-Karte oben, Verlauf füllt den Rest */
   #fgrid{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr);gap:12px}
-  #flogp{min-height:0;overflow:auto}
+  #fgrid #flogp{min-height:0;overflow:auto}
+  #overview>.bar .vtitle{display:none!important}
   /* Haushaltsaufgaben: Kacheln teilen sich die Höhe */
   #tasks{flex:1 1 0;min-height:0;overflow:auto;grid-auto-rows:minmax(60px,1fr);gap:10px}
   #tasks .task{min-height:0;padding:8px 16px}
