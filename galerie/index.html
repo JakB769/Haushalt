@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Fotogalerie</title>
+<style>
+@font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/outfit.woff2) format("woff2")}
+:root{
+  --bg:#111214;--panel:#1b1c20;--panel2:#24262b;--line:rgba(255,255,255,.10);
+  --text:#f3f1ec;--muted:rgba(243,241,236,.62);--gold:#f2c14e;--pick:#ff6b81;--accent:#e9e4d8;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hide{display:none!important}
+.wrap{max-width:1400px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 120px}
+h1,h2,.brand{font-family:"Outfit",system-ui,sans-serif;font-weight:400;letter-spacing:.2px}
+h1{font-size:clamp(30px,4.6vw,52px);margin:8px 0 6px;line-height:1.05}
+h2{font-size:24px;margin:0 0 12px}
+.brand{font-size:15px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.btn{text-decoration:none;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:10px 18px;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:#2d3036}
+.btn.primary{background:var(--accent);color:#111;border-color:transparent;font-weight:600}
+.btn.primary:hover{background:#fff}
+.btn.danger{color:#ff8a8a}
+.btn.small{padding:7px 13px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;background:#0c0d0f;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:rgba(255,255,255,.35)}
+textarea{resize:vertical;min-height:80px}
+label.f{display:block;margin:12px 0 6px;font-size:14px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.err{color:#ff8a8a;min-height:20px;margin-top:10px;font-size:14px}
+
+/* Kopf */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hero{margin:10px 0 22px}
+.hero p{max-width:760px;white-space:pre-wrap;line-height:1.5;color:var(--muted);margin:8px 0 0}
+
+/* Filter */
+.bar{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  margin:0 calc(-1*clamp(14px,3vw,40px)) 16px;padding:10px clamp(14px,3vw,40px);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:14px;color:var(--muted)}
+.chip.on{background:var(--text);color:#111;border-color:transparent}
+
+/* Raster */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:6px}}
+.tile{position:relative;aspect-ratio:1;background:#000;border-radius:8px;overflow:hidden;cursor:zoom-in}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s,opacity .3s;opacity:0}
+.tile img.ld{opacity:1}
+.tile:hover img{transform:scale(1.03)}
+.tile .ov{position:absolute;inset:auto 0 0 0;padding:26px 8px 7px;display:flex;align-items:center;gap:4px;
+  background:linear-gradient(transparent,rgba(0,0,0,.72));font-size:13px}
+.tile .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}
+.tile .pk{position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);
+  display:grid;place-items:center;font-size:17px;color:#fff;backdrop-filter:blur(6px)}
+.tile .pk.on{background:var(--pick)}
+.tile .cm{position:absolute;top:9px;left:9px;font-size:15px;filter:drop-shadow(0 1px 2px #000)}
+.tile.sel{outline:3px solid var(--pick);outline-offset:-3px}
+.st{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.st i{font-style:normal;color:rgba(255,255,255,.28)}
+
+/* Sterne-Eingabe */
+.stars{display:inline-flex;gap:2px}
+.stars button{background:none;border:0;padding:4px;font-size:30px;line-height:1;color:rgba(255,255,255,.28);transition:transform .1s}
+.stars button.on{color:var(--gold)}
+.stars button:hover{transform:scale(1.15)}
+
+/* Lightbox */
+#lb{position:fixed;inset:0;z-index:50;background:#060607;display:flex;flex-direction:column}
+#lb .lbtop{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+#lb .lbname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+#lb .stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.08);font-size:26px}
+#lb .nav:hover{background:rgba(255,255,255,.18)}
+#lb .prev{left:12px}#lb .next{right:12px}
+@media(max-width:700px){#lb .nav{display:none}}
+#lb .lbbot{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#lb .pickbtn.on{background:var(--pick);border-color:transparent;color:#fff}
+#lb textarea{min-height:44px;height:44px;max-width:420px;font-size:15px;padding:10px 12px}
+.ic{width:42px;height:42px;padding:0;justify-content:center;font-size:20px}
+
+/* Dialog */
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.dlg .card{width:min(520px,100%);max-height:90vh;overflow:auto}
+
+/* Admin */
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .2s}
+.gcard:hover{border-color:rgba(255,255,255,.3)}
+.gcard .cov{aspect-ratio:16/10;background:#000 center/cover}
+.gcard .bd{padding:14px 16px}
+.gcard h3{margin:0 0 4px;font-weight:500;font-size:18px}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}
+.badge.ok{background:rgba(110,210,140,.18);color:#9fe3b3}
+.drop{border:2px dashed rgba(255,255,255,.2);border-radius:var(--r);padding:26px;text-align:center;color:var(--muted);transition:.2s}
+.drop.over{border-color:var(--gold);color:var(--text);background:rgba(242,193,78,.06)}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.prog div{height:100%;width:0;background:var(--gold);transition:width .2s}
+.linkbox{display:flex;gap:8px;align-items:center;background:#0c0d0f;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px}
+.linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.note{background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.25);border-radius:var(--r);padding:14px 16px;margin:14px 0;white-space:pre-wrap}
+.tile .del{position:absolute;top:7px;left:7px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;opacity:0;transition:.2s}
+.tile:hover .del{opacity:1}
+@media(hover:none){.tile .del{opacity:.85}}
+.cmt{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#111;padding:10px 18px;border-radius:999px;z-index:90;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.center{min-height:70vh;display:grid;place-items:center;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center muted">Lädt …</div></div>
+
+<!-- Lightbox -->
+<div id="lb" class="hide">
+  <div class="lbtop">
+    <span class="lbname" id="lbname"></span>
+    <a class="btn small hide" id="lbdl" title="Herunterladen">⬇ Download</a>
+    <button class="btn ic" id="lbclose" title="Schließen (Esc)">✕</button>
+  </div>
+  <div class="stage" id="stage">
+    <img id="lbimg" alt="">
+    <button class="nav prev" id="lbprev" title="Vorheriges (←)">‹</button>
+    <button class="nav next" id="lbnext" title="Nächstes (→)">›</button>
+  </div>
+  <div class="lbbot">
+    <div class="stars" id="lbstars"></div>
+    <button class="btn pickbtn" id="lbpick">♡ Auswählen</button>
+    <textarea id="lbcomment" placeholder="Wunsch zu diesem Foto (optional)" rows="1"></textarea>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SB = "https://aziebljrutkglavifpyt.supabase.co";
+const SBK = "sb_publishable_AkyChMsFoYxUoc_spAIYCA_qaFpfDaS";
+const sb = createClient(SB, SBK);
+const BUCKET = "fotos";
+const pub = p => `${SB}/storage/v1/object/public/${BUCKET}/${p.split("/").map(encodeURIComponent).join("/")}`;
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const starsTxt = n => n ? `<span class="st">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>` : "";
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
+const dlUrl = (p, name) => pub(p) + "?download=" + encodeURIComponent(name);
+const baseName = f => f.replace(/\.[^.]+$/, "");
+function fade(img) { const f = () => img.classList.add("ld"); img.complete ? f() : img.addEventListener("load", f); }
+
+/* ---------- Lightbox (für Kunde und Fotograf) ---------- */
+const LB = { list: [], i: 0, opts: {} };
+function openLB(list, i, opts) { LB.list = list; LB.i = i; LB.opts = opts; $("#lb").classList.remove("hide"); document.body.style.overflow = "hidden"; drawLB(); }
+function closeLB() { $("#lb").classList.add("hide"); document.body.style.overflow = ""; LB.opts.onClose && LB.opts.onClose(); }
+function drawLB() {
+  const p = LB.list[LB.i]; if (!p) return closeLB();
+  const img = $("#lbimg"); img.src = pub(p.path); img.alt = p.filename;
+  $("#lbname").textContent = `${LB.i + 1} / ${LB.list.length} · ${p.filename}`;
+  const st = $("#lbstars"); st.innerHTML = "";
+  for (let n = 1; n <= 5; n++) {
+    const b = document.createElement("button"); b.textContent = "★"; b.title = `${n} Stern${n > 1 ? "e" : ""} (Taste ${n})`;
+    b.className = n <= p.stars ? "on" : ""; b.disabled = !LB.opts.editable;
+    b.onclick = () => LB.opts.rate(p, { stars: p.stars === n ? 0 : n }).then(drawLB);
+    st.append(b);
+  }
+  const pk = $("#lbpick"); pk.classList.toggle("on", p.picked); pk.textContent = p.picked ? "♥ Ausgewählt" : "♡ Auswählen";
+  pk.disabled = !LB.opts.editable;
+  const c = $("#lbcomment"); c.value = p.comment || ""; c.readOnly = !LB.opts.editable;
+  c.classList.toggle("hide", !LB.opts.editable && !p.comment);
+  const dl = $("#lbdl");
+  if (LB.opts.download) { dl.classList.remove("hide"); dl.href = dlUrl(p.orig_path || p.path, p.orig_path ? p.filename : baseName(p.filename) + ".jpg"); }
+  else dl.classList.add("hide");
+  // Nachbarbilder vorladen
+  [LB.i + 1, LB.i - 1].forEach(j => { const q = LB.list[j]; if (q) new Image().src = pub(q.path); });
+}
+const go = d => { LB.i = (LB.i + d + LB.list.length) % LB.list.length; drawLB(); };
+$("#lbclose").onclick = closeLB; $("#lbprev").onclick = () => go(-1); $("#lbnext").onclick = () => go(1);
+$("#lbpick").onclick = () => { const p = LB.list[LB.i]; LB.opts.rate(p, { picked: !p.picked }).then(drawLB); };
+let cTimer;
+$("#lbcomment").oninput = e => { const p = LB.list[LB.i], v = e.target.value; clearTimeout(cTimer); cTimer = setTimeout(() => LB.opts.rate(p, { comment: v }), 600); };
+document.addEventListener("keydown", e => {
+  if ($("#lb").classList.contains("hide")) return;
+  if (e.key === "Escape") { e.target.blur && e.target.blur(); return closeLB(); }
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (LB.opts.editable && /^[0-5]$/.test(e.key)) { const p = LB.list[LB.i]; LB.opts.rate(p, { stars: +e.key }).then(drawLB); }
+  else if (LB.opts.editable && (e.key === " " || e.key.toLowerCase() === "p")) { e.preventDefault(); $("#lbpick").click(); }
+});
+let tx = null;
+$("#stage").addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+$("#stage").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+
+/* ---------- Kundenansicht ---------- */
+async function clientView(token) {
+  const { data, error } = await sb.rpc("client_gallery", { p_token: token });
+  if (error || !data) { app.innerHTML = `<div class="center"><div><h1>Galerie nicht gefunden</h1><p class="muted">Bitte prüfe den Link oder frag beim Fotografen nach.</p></div></div>`; return; }
+  const g = data; let filter = "all";
+  document.title = g.title + " · Fotogalerie";
+  const save = async (p, patch) => {
+    Object.assign(p, patch);
+    const { error } = await sb.rpc("client_rate", { p_token: token, p_photo: p.id, p_stars: p.stars, p_picked: p.picked, p_comment: p.comment || null });
+    if (error) toast("Konnte nicht speichern, bitte nochmal versuchen");
+    renderGrid();
+  };
+  const shown = () => g.photos.filter(p => filter === "all" ? true : filter === "pick" ? p.picked : filter === "rated" ? p.stars > 0 : !p.picked && !p.stars);
+
+  app.innerHTML = `
+    <div class="hero">
+      <div class="brand">Deine Fotoauswahl</div>
+      <h1>${esc(g.title)}</h1>
+      ${g.customer_name ? `<div class="muted">für ${esc(g.customer_name)}</div>` : ""}
+      ${g.message ? `<p>${esc(g.message)}</p>` : ""}
+      <p class="muted" style="font-size:14px">Tippe auf ein Foto, um es groß zu sehen. Mit <b>♡</b> wählst du ein Foto aus, mit den <b>Sternen</b> bewertest du es (1 – 5). Alles wird sofort gespeichert. Am Ende auf <b>„Auswahl abschicken“</b> tippen.</p>
+    </div>
+    <div class="bar"><div class="row">
+      <div class="chips" id="chips"></div><div class="spacer"></div>
+      <span class="muted" id="cnt"></span>
+      ${g.allow_download ? `<button class="btn small" id="dlall">⬇ Alle herunterladen</button>` : ""}
+    </div></div>
+    <div class="grid" id="grid"></div>
+    <button class="btn primary fab" id="send">Auswahl abschicken</button>`;
+
+  function renderGrid() {
+    const picked = g.photos.filter(p => p.picked).length, rated = g.photos.filter(p => p.stars).length;
+    $("#chips").innerHTML = [["all", `Alle ${g.photos.length}`], ["pick", `♥ Ausgewählt ${picked}`], ["rated", `★ Bewertet ${rated}`], ["open", "Noch offen"]]
+      .map(([k, t]) => `<button class="chip ${filter === k ? "on" : ""}" data-f="${k}">${t}</button>`).join("");
+    $("#cnt").textContent = g.submitted_at ? `Abgeschickt am ${new Date(g.submitted_at).toLocaleDateString("de-DE")}` : "";
+    const list = shown(), grid = $("#grid");
+    grid.innerHTML = list.length ? "" : `<p class="muted">Keine Fotos in dieser Ansicht.</p>`;
+    list.forEach((p, i) => {
+      const t = document.createElement("div"); t.className = "tile" + (p.picked ? " sel" : "");
+      t.innerHTML = `<img loading="lazy" src="${pub(p.thumb_path)}" alt="${esc(p.filename)}">
+        ${p.comment ? `<span class="cm" title="${esc(p.comment)}">💬</span>` : ""}
+        <button class="pk ${p.picked ? "on" : ""}" title="Auswählen">${p.picked ? "♥" : "♡"}</button>
+        <div class="ov"><span class="nm">${esc(p.filename)}</span>${starsTxt(p.stars)}</div>`;
+      fade(t.querySelector("img"));
+      t.querySelector(".pk").onclick = e => { e.stopPropagation(); save(p, { picked: !p.picked }); };
+      t.onclick = () => openLB(list, i, { editable: true, download: g.allow_download, rate: save, onClose: renderGrid });
+      grid.append(t);
+    });
+  }
+  $("#chips").onclick = e => { const f = e.target.closest("[data-f]"); if (f) { filter = f.dataset.f; renderGrid(); } };
+  renderGrid();
+
+  $("#send").onclick = () => {
+    const picked = g.photos.filter(p => p.picked).length;
+    const d = document.createElement("div"); d.className = "dlg";
+    d.innerHTML = `<div class="card"><h2>Auswahl abschicken</h2>
+      <p class="muted">Du hast <b>${picked}</b> Foto${picked === 1 ? "" : "s"} ausgewählt und ${g.photos.filter(p => p.stars).length} bewertet. Du kannst danach trotzdem noch etwas ändern und erneut abschicken.</p>
+      <label class="f">Dein Name</label><input type="text" id="cn" value="${esc(g.client_name || g.customer_name || "")}">
+      <label class="f">Nachricht an mich (optional)</label><textarea id="cnote">${esc(g.client_note || "")}</textarea>
+      <div class="err" id="cerr"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="cx">Abbrechen</button><button class="btn primary" id="ok">Abschicken</button></div></div>`;
+    document.body.append(d);
+    d.querySelector("#cx").onclick = () => d.remove();
+    d.querySelector("#ok").onclick = async () => {
+      const name = d.querySelector("#cn").value.trim();
+      if (!name) { d.querySelector("#cerr").textContent = "Bitte gib deinen Namen ein."; return; }
+      const { error } = await sb.rpc("client_submit", { p_token: token, p_name: name, p_note: d.querySelector("#cnote").value.trim() || null });
+      if (error) { d.querySelector("#cerr").textContent = "Das hat nicht geklappt, bitte nochmal versuchen."; return; }
+      g.submitted_at = new Date().toISOString(); g.client_name = name; d.remove(); renderGrid(); toast("Danke! Deine Auswahl ist angekommen.");
+    };
+  };
+
+  const dlBtn = $("#dlall");
+  if (dlBtn) dlBtn.onclick = () => downloadZip(g.photos.filter(p => filter === "pick" ? p.picked : true), g.title, dlBtn);
+}
+
+async function downloadZip(list, title, btn) {
+  if (!list.length) return toast("Keine Fotos zum Herunterladen");
+  const { default: JSZip } = await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm");
+  const zip = new JSZip(), label = btn.textContent; btn.disabled = true;
+  const used = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]; btn.textContent = `Lädt ${i + 1}/${list.length} …`;
+    let name = p.orig_path ? p.filename : baseName(p.filename) + ".jpg";
+    while (used.has(name)) name = "_" + name; used.add(name);
+    const r = await fetch(pub(p.orig_path || p.path)); zip.file(name, await r.blob());
+  }
+  btn.textContent = "Packt ZIP …";
+  const blob = await zip.generateAsync({ type: "blob" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (title || "Fotos").replace(/[\\/:*?"<>|]/g, "") + ".zip"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  btn.textContent = label; btn.disabled = false;
+}
+
+/* ---------- Fotograf: Anmeldung ---------- */
+async function adminView() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return loginView();
+  const { data: adm } = await sb.from("admins").select("user_id").eq("user_id", session.user.id).maybeSingle();
+  if (!adm) {
+    app.innerHTML = `<div class="center"><div><h1>Kein Zugriff</h1><p class="muted">Dieses Konto (${esc(session.user.email)}) ist nicht als Fotograf freigeschaltet.</p><button class="btn" id="lo">Abmelden</button></div></div>`;
+    $("#lo").onclick = async () => { await sb.auth.signOut(); adminView(); }; return;
+  }
+  const gid = new URLSearchParams(location.hash.slice(1)).get("g");
+  gid ? galleryAdmin(gid) : galleriesList();
+}
+
+function loginView() {
+  app.innerHTML = `<div class="center"><div class="card" style="width:min(420px,100%);text-align:left">
+    <div class="brand">Fotogalerie</div><h2 style="margin-top:6px">Anmelden</h2>
+    <label class="f">E-Mail</label><input type="email" id="em" autocomplete="username">
+    <label class="f">Passwort</label><input type="password" id="pw" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <div class="row" style="margin-top:6px"><button class="btn primary" id="li">Anmelden</button><span class="spacer"></span><button class="btn small" id="su">Konto anlegen</button></div>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Kunden brauchen kein Konto, sie bekommen einen eigenen Link zu ihrer Galerie.</p>
+  </div></div>`;
+  const val = () => [$("#em").value.trim(), $("#pw").value];
+  $("#pw").onkeydown = e => e.key === "Enter" && $("#li").click();
+  $("#li").onclick = async () => {
+    const [email, password] = val();
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) $("#lerr").textContent = /confirm/i.test(error.message) ? "Bitte bestätige zuerst deine E-Mail (Link im Postfach)." : "Anmeldung fehlgeschlagen. E-Mail oder Passwort falsch?";
+    else adminView();
+  };
+  $("#su").onclick = async () => {
+    const [email, password] = val();
+    if (!email || password.length < 8) { $("#lerr").textContent = "E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben, dann „Konto anlegen“."; return; }
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (error) $("#lerr").textContent = error.message;
+    else if (data.session) adminView();
+    else $("#lerr").textContent = "Fast fertig: Bitte bestätige den Link in der E-Mail, dann hier anmelden.";
+  };
+}
+
+function topBar(back) {
+  return `<div class="top">${back ? `<a class="btn small" href="#">← Alle Galerien</a>` : `<div class="brand">Fotogalerie · Verwaltung</div>`}<span class="spacer"></span><button class="btn small" id="lo">Abmelden</button></div>`;
+}
+function bindTop() { $("#lo").onclick = async () => { await sb.auth.signOut(); location.hash = ""; adminView(); }; }
+const clientLink = g => `${location.origin}${location.pathname}?g=${g.token}`;
+
+/* ---------- Fotograf: Galerieliste ---------- */
+async function galleriesList() {
+  app.innerHTML = topBar(false) + `<div class="row" style="margin-bottom:18px"><h1 style="margin:0">Galerien</h1><span class="spacer"></span><button class="btn primary" id="new">+ Neue Galerie</button></div><div class="glist" id="gl"><p class="muted">Lädt …</p></div>`;
+  bindTop(); $("#new").onclick = () => galleryDialog();
+  const { data: gs, error } = await sb.from("galleries").select("*, photos(id, thumb_path, sort, ratings(stars, picked))").order("created_at", { ascending: false });
+  const gl = $("#gl");
+  if (error) { gl.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  if (!gs.length) { gl.innerHTML = `<p class="muted">Noch keine Galerie. Leg oben rechts die erste an.</p>`; return; }
+  gl.innerHTML = "";
+  for (const g of gs) {
+    const ph = g.photos.sort((a, b) => a.sort - b.sort), picked = ph.filter(p => p.ratings?.picked).length, rated = ph.filter(p => p.ratings?.stars).length;
+    const c = document.createElement("div"); c.className = "gcard";
+    c.innerHTML = `<div class="cov" style="${ph[0] ? `background-image:url('${pub(ph[0].thumb_path)}')` : ""}"></div><div class="bd">
+      <h3>${esc(g.title)}</h3><div class="muted" style="font-size:14px;margin-bottom:8px">${esc(g.customer_name || "")}</div>
+      <div class="row" style="gap:6px"><span class="badge">${ph.length} Fotos</span><span class="badge">♥ ${picked}</span><span class="badge">★ ${rated}</span>
+      ${g.submitted_at ? `<span class="badge ok">abgeschickt ${new Date(g.submitted_at).toLocaleDateString("de-DE")}</span>` : ""}</div></div>`;
+    c.onclick = () => location.hash = "g=" + g.id;
+    gl.append(c);
+  }
+}
+
+function galleryDialog(g) {
+  const d = document.createElement("div"); d.className = "dlg";
+  d.innerHTML = `<div class="card"><h2>${g ? "Galerie bearbeiten" : "Neue Galerie"}</h2>
+    <label class="f">Titel</label><input type="text" id="gt" placeholder="z. B. Hochzeit Anna & Tom" value="${esc(g?.title)}">
+    <label class="f">Kunde</label><input type="text" id="gc" placeholder="Name des Kunden" value="${esc(g?.customer_name)}">
+    <label class="f">Nachricht an den Kunden (optional)</label><textarea id="gm" placeholder="z. B. Bitte wählt bis Ende des Monats eure 30 Favoriten aus.">${esc(g?.message)}</textarea>
+    <label class="check"><input type="checkbox" id="gd" ${!g || g.allow_download ? "checked" : ""}> Kunde darf Fotos herunterladen</label>
+    <div class="err" id="gerr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="cx">Abbrechen</button><button class="btn primary" id="ok">${g ? "Speichern" : "Anlegen"}</button></div></div>`;
+  document.body.append(d); d.querySelector("#gt").focus();
+  d.querySelector("#cx").onclick = () => d.remove();
+  d.querySelector("#ok").onclick = async () => {
+    const row = { title: d.querySelector("#gt").value.trim(), customer_name: d.querySelector("#gc").value.trim() || null, message: d.querySelector("#gm").value.trim() || null, allow_download: d.querySelector("#gd").checked };
+    if (!row.title) { d.querySelector("#gerr").textContent = "Bitte einen Titel eingeben."; return; }
+    const q = g ? sb.from("galleries").update(row).eq("id", g.id).select().single() : sb.from("galleries").insert(row).select().single();
+    const { data, error } = await q;
+    if (error) { d.querySelector("#gerr").textContent = error.message; return; }
+    d.remove(); g ? galleryAdmin(g.id) : (location.hash = "g=" + data.id);
+  };
+}
+
+/* ---------- Fotograf: eine Galerie ---------- */
+async function galleryAdmin(id) {
+  app.innerHTML = topBar(true) + `<p class="muted">Lädt …</p>`; bindTop();
+  const { data: g, error } = await sb.from("galleries").select("*").eq("id", id).maybeSingle();
+  if (error || !g) { app.innerHTML = topBar(true) + `<p class="err">Galerie nicht gefunden.</p>`; bindTop(); return; }
+  let photos = [], filter = "all";
+  const link = clientLink(g);
+  app.innerHTML = topBar(true) + `
+    <div class="row" style="align-items:flex-end;margin-bottom:6px"><div><h1 style="margin:0">${esc(g.title)}</h1><div class="muted">${esc(g.customer_name || "")}${g.allow_download ? "" : " · Download für Kunden aus"}</div></div>
+      <span class="spacer"></span><button class="btn small" id="edit">Bearbeiten</button><button class="btn small danger" id="delg">Löschen</button></div>
+    <div class="card" style="margin:18px 0">
+      <div class="muted" style="font-size:14px;margin-bottom:8px">Link für deinen Kunden. Wer den Link hat, sieht die Galerie, ein Konto braucht er nicht.</div>
+      <div class="linkbox"><code>${esc(link)}</code><button class="btn small" id="cp">Kopieren</button>${navigator.share ? `<button class="btn small" id="sh">Teilen</button>` : ""}<a class="btn small" href="${esc(link)}" target="_blank" rel="noopener">Öffnen</a></div>
+    </div>
+    ${g.submitted_at ? `<div class="note"><b>${esc(g.client_name || "Kunde")}</b> hat die Auswahl am ${new Date(g.submitted_at).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })} abgeschickt.${g.client_note ? "\n\n" + esc(g.client_note) : ""}</div>` : ""}
+    <div class="drop" id="drop">
+      <div style="font-size:17px;color:var(--text)">Fotos hierher ziehen oder <button class="btn small" id="pickf">Fotos auswählen</button></div>
+      <div style="margin-top:8px;font-size:13px">JPG, PNG oder HEIC (Safari). Für die Galerie wird eine Web-Version (max. 2560 px) erstellt.</div>
+      <label class="check" style="justify-content:center"><input type="checkbox" id="orig"> Originaldateien zusätzlich für den Download speichern (braucht viel mehr Speicher)</label>
+      <input type="file" id="files" accept="image/*" multiple class="hide">
+      <div class="prog hide" id="prog"><div></div></div><div class="muted" id="ptxt" style="font-size:13px;margin-top:6px"></div>
+    </div>
+    <div class="bar" style="margin-top:18px"><div class="row"><div class="chips" id="chips"></div><span class="spacer"></span>
+      <button class="btn small" id="copyn" title="Dateinamen der aktuellen Ansicht kopieren, z. B. für die Suche in Lightroom">Dateinamen kopieren</button></div></div>
+    <div class="grid" id="grid"></div>`;
+  bindTop();
+  $("#edit").onclick = () => galleryDialog(g);
+  $("#cp").onclick = () => navigator.clipboard.writeText(link).then(() => toast("Link kopiert"));
+  if ($("#sh")) $("#sh").onclick = () => navigator.share({ title: g.title, text: `Deine Fotos: ${g.title}`, url: link }).catch(() => {});
+  $("#delg").onclick = async () => {
+    if (!confirm(`Galerie „${g.title}“ mit allen Fotos und Bewertungen endgültig löschen?`)) return;
+    const paths = photos.flatMap(p => [p.path, p.thumb_path, p.orig_path].filter(Boolean));
+    for (let i = 0; i < paths.length; i += 100) await sb.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+    await sb.from("galleries").delete().eq("id", g.id); location.hash = "";
+  };
+
+  const shown = () => photos.filter(p => filter === "all" ? true : filter === "pick" ? p.picked : filter === "c" ? !!p.comment : p.stars >= +filter);
+  async function load() {
+    const { data } = await sb.from("photos").select("*, ratings(stars, picked, comment)").eq("gallery_id", g.id).order("sort").order("created_at");
+    photos = (data || []).map(p => ({ ...p, stars: p.ratings?.stars || 0, picked: !!p.ratings?.picked, comment: p.ratings?.comment || "" }));
+    render();
+  }
+  function render() {
+    const n = k => photos.filter(p => k === "pick" ? p.picked : k === "c" ? p.comment : p.stars >= k).length;
+    $("#chips").innerHTML = [["all", `Alle ${photos.length}`], ["pick", `♥ Ausgewählt ${n("pick")}`], ["5", `★5 ${n(5)}`], ["4", `★4+ ${n(4)}`], ["3", `★3+ ${n(3)}`], ["c", `💬 ${n("c")}`]]
+      .map(([k, t]) => `<button class="chip ${filter === k ? "on" : ""}" data-f="${k}">${t}</button>`).join("");
+    const list = shown(), grid = $("#grid");
+    grid.innerHTML = list.length ? "" : `<p class="muted">${photos.length ? "Keine Fotos in dieser Ansicht." : "Noch keine Fotos hochgeladen."}</p>`;
+    list.forEach((p, i) => {
+      const t = document.createElement("div"); t.className = "tile" + (p.picked ? " sel" : "");
+      t.innerHTML = `<img loading="lazy" src="${pub(p.thumb_path)}" alt="${esc(p.filename)}"><button class="del" title="Foto löschen">✕</button>
+        ${p.picked ? `<span class="pk on" style="pointer-events:none">♥</span>` : ""}
+        <div class="ov" style="flex-direction:column;align-items:stretch"><div class="row" style="gap:4px;flex-wrap:nowrap"><span class="nm">${esc(p.filename)}</span>${starsTxt(p.stars)}</div>${p.comment ? `<div class="cmt">💬 ${esc(p.comment)}</div>` : ""}</div>`;
+      fade(t.querySelector("img"));
+      t.querySelector(".del").onclick = async e => {
+        e.stopPropagation(); if (!confirm(`„${p.filename}“ löschen?`)) return;
+        await sb.storage.from(BUCKET).remove([p.path, p.thumb_path, p.orig_path].filter(Boolean));
+        await sb.from("photos").delete().eq("id", p.id); photos = photos.filter(x => x !== p); render();
+      };
+      t.onclick = () => openLB(list, i, { editable: false, download: true, rate: async () => {}, onClose: () => {} });
+      grid.append(t);
+    });
+  }
+  $("#chips").onclick = e => { const f = e.target.closest("[data-f]"); if (f) { filter = f.dataset.f; render(); } };
+  $("#copyn").onclick = () => {
+    const names = shown().map(p => baseName(p.filename));
+    if (!names.length) return toast("Keine Fotos in dieser Ansicht");
+    navigator.clipboard.writeText(names.join(", ")).then(() => toast(`${names.length} Dateinamen kopiert`));
+  };
+
+  /* Upload */
+  const drop = $("#drop"), inp = $("#files");
+  $("#pickf").onclick = () => inp.click();
+  inp.onchange = () => { upload([...inp.files]); inp.value = ""; };
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => upload([...e.dataTransfer.files].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name))));
+
+  async function upload(files) {
+    if (!files.length) return;
+    const keepOrig = $("#orig").checked, prog = $("#prog"), bar = prog.firstElementChild, ptxt = $("#ptxt");
+    prog.classList.remove("hide"); let done = 0, failed = [];
+    const base = photos.length; files.sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    const upd = () => { bar.style.width = (done / files.length * 100) + "%"; ptxt.textContent = `${done} von ${files.length} hochgeladen …`; };
+    upd();
+    let next = 0;
+    const worker = async () => {
+      while (next < files.length) {
+        const idx = next++, f = files[idx];
+        try { await uploadOne(f, base + idx, keepOrig); } catch (e) { console.error(e); failed.push(f.name); }
+        done++; upd();
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    ptxt.textContent = failed.length ? `Fertig, aber ${failed.length} Foto(s) gingen nicht: ${failed.join(", ")}` : `${files.length} Foto(s) hochgeladen.`;
+    setTimeout(() => prog.classList.add("hide"), 1500);
+    load();
+  }
+  async function uploadOne(f, sort, keepOrig) {
+    const bmp = await createImageBitmap(f);
+    const web = await toJpeg(bmp, 2560, .88), thumb = await toJpeg(bmp, 720, .8);
+    const pid = crypto.randomUUID(), dir = g.id + "/" + pid;
+    const put = (path, body, type) => sb.storage.from(BUCKET).upload(path, body, { contentType: type, cacheControl: "31536000", upsert: false }).then(r => { if (r.error) throw r.error; });
+    await put(dir + ".jpg", web.blob, "image/jpeg");
+    await put(dir + "_t.jpg", thumb.blob, "image/jpeg");
+    let orig = null;
+    if (keepOrig) { const ext = (f.name.match(/\.[^.]+$/) || [".jpg"])[0].toLowerCase(); orig = dir + "_o" + ext; await put(orig, f, f.type || "application/octet-stream"); }
+    const { error } = await sb.from("photos").insert({ id: pid, gallery_id: g.id, filename: f.name, path: dir + ".jpg", thumb_path: dir + "_t.jpg", orig_path: orig, width: web.w, height: web.h, sort });
+    if (error) throw error;
+    bmp.close && bmp.close();
+  }
+  load();
+}
+
+function toJpeg(bmp, max, q) {
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(bmp, 0, 0, w, h);
+  return new Promise((res, rej) => c.toBlob(b => b ? res({ blob: b, w, h }) : rej(new Error("toBlob")), "image/jpeg", q));
+}
+
+/* ---------- Start ---------- */
+const token = new URLSearchParams(location.search).get("g");
+if (token) clientView(token);
+else { adminView(); addEventListener("hashchange", () => { closeLB(); adminView(); }); }
+</script>
+</body>
+</html>
