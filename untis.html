@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Untis öffnen</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+         font: 17px -apple-system, system-ui, sans-serif; background: #FF8F3A; color: #2B1000; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { display: inline-block; padding: 14px 28px; border-radius: 14px; background: #2B1000; color: #FFF0E3; text-decoration: none; font-weight: 600; }
+  p { margin: 0; max-width: 320px; }
+</style>
+</head>
+<body>
+<p>Untis wird geöffnet …</p>
+<a href="shortcuts://run-shortcut?name=Untis">Untis öffnen</a>
+<p style="font-size:13px">Braucht den Kurzbefehl „Untis“ mit der Aktion „App öffnen: Untis Mobile“.</p>
+<script>
+  // Vom Widget „Nächste Stunde“ aufgerufen: startet sofort den Kurzbefehl, der Untis Mobile öffnet
+  location.href = "shortcuts://run-shortcut?name=Untis";
+</script>
+</body>
+</html>
